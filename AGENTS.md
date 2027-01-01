@@ -10,6 +10,8 @@ This branch (`loading124`) is the complete, plain-file source of the December 31
 | `web/project-library.mjs`, `web/project-library.css` | Home page logic and styles. |
 | `web/image-folders.mjs` | Image folders panel on the home page. |
 | `web/workbench-live/` | Editor modules. The active editor bundle is `index-trace-registered-v1.js` (built output; its source is not in this repo). |
+| `web/workbench-live/layer-list.mjs`, `layer-list.css` | Create's layer list, in-row zone settings, and the screen-only see-through preview. Plain source. |
+| `web/halftone-studio/import-studio.mjs`, `.css` | Image import screen (Shapes and Slits tabs, one Add button). Plain source. |
 | `web/workbench-live/cloud-projects.mjs`, `local-projects.mjs` | Cloud sync client and on-device (IndexedDB) project store. |
 | `worker/index.mjs` | Account-scoped storage API (`/api/project-cloud/...`), written for Cloudflare Workers + R2. |
 | `scripts/build-cloud.mjs` | Builds `dist/` for the original ChatGPT Sites / Cloudflare host. |
