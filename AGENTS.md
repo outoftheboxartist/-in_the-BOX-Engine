@@ -36,6 +36,9 @@ The wider `authoring/` suite has five known pre-existing failures.
 
 ## Hosting status
 
+- **Live site:** https://inthebox-engine-loading124.vercel.app (Vercel project `inthebox-engine-loading124`).
+- **Publishing changes:** pushing does NOT update the site yet, because Vercel's GitHub connection was failing when this was set up. Push to `loading124`, then redeploy the latest production deployment in Vercel. Its build clones the newest `loading124` from GitHub and serves `web/`.
+- **To make pushes publish automatically:** the owner reconnects GitHub in Vercel, then links this repo to the project with production branch `loading124`. The `vercel.json` here is ready for that; clear the project's "Build Command" and "Output Directory" overrides so it applies.
 - **Vercel (static):** `web/` deploys with no build. Library, editor and on-device projects work.
 - **Not yet ported to Vercel:** sign-in and cloud storage. The client calls `/api/project-cloud/*`, which does not exist on Vercel, so the app falls back to on-device projects. `/signin-with-chatgpt` is rewritten to `web/signin.html`, a notice page.
 
