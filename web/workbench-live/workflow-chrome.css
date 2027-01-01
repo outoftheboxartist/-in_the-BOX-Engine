@@ -93,3 +93,40 @@
   [data-studio80] [data-workbench-header] .itb-flow-num { display:none; }
   [data-studio80] [data-workbench-header] .s80-actions button { min-block-size:36px; }
 }
+
+/* Create tools: one compact icon row in place of the Add Artwork buttons and Artwork/Canvas tabs. */
+[data-studio80] .art-tools125 {
+  display:flex;
+  flex:none;
+  gap:2px;
+  padding:3px 4px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  overscroll-behavior-inline:contain;
+  background:var(--flow-shell);
+  border-block-end:1px solid #262626;
+}
+[data-studio80] .art-tools125 > button {
+  --tone:var(--flow-cyan);
+  flex:1 0 34px;
+  max-inline-size:72px;
+  min-block-size:42px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  padding:2px 0;
+  color:var(--tone);
+  background:transparent;
+  border:1px solid transparent;
+  border-radius:6px;
+  cursor:pointer;
+}
+[data-studio80] .art-tools125 > button[data-tone=pink] { --tone:var(--flow-pink); }
+[data-studio80] .art-tools125 > button[data-tone=amber] { --tone:var(--flow-warm); }
+[data-studio80] .art-tools125 > button > span { font:600 9px/1 ui-monospace,monospace; letter-spacing:-.02em; color:#b9c2cc; }
+[data-studio80] .art-tools125 > button[aria-expanded=true] { background:var(--flow-cyan-bg); border-color:var(--flow-cyan-line); }
+[data-studio80] .art-tools125 > button:focus-visible { outline:2px solid var(--tone); outline-offset:-2px; }
+@media(hover:hover) { [data-studio80] .art-tools125 > button:hover { background:#14232c; } }
+@media(min-width:768px) { [data-studio80] .art-tools125 > .art-layers125 { display:none; } }

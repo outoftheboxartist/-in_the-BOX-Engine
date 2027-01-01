@@ -13,16 +13,16 @@
       property="og:description"
       content="Design real, printable multi-zone optical artwork with aligned bottom-art and top-mask exports, viewer path simulation, and 3D walkaround."
     />
-    <script type="module" crossorigin src="./workbench-live/index-trace-registered-v1.js?v=loading124"></script>
+    <script type="module" crossorigin src="./workbench-live/index-trace-registered-v1.js?v=loading125"></script>
     <link rel="stylesheet" crossorigin href="./workbench-live/style-CySKalm1.css">
-  <meta name="inthebox-workbench-home" content="true"><link rel="stylesheet" href="./motion-lab/motion-library.css"><link rel="stylesheet" href="./trace-registration/trace-registration.css"><link rel="stylesheet" href="./workbench-flow/flow.css?v=71"><link rel="stylesheet" href="./workbench-live/studio80.css?v=111"><link rel="stylesheet" href="./workbench-live/generate81.css"><link rel="stylesheet" href="./workbench-live/workspace-skin.css?v=editor1"><link rel="stylesheet" href="./workbench-live/workflow-chrome.css?v=1"><link rel="stylesheet" href="./workbench-live/drawing-workspace.css?v=113"><style>html,body{overscroll-behavior-y:contain}</style><link rel="stylesheet" href="/project-loading.css?v=42"></head>
+  <meta name="inthebox-workbench-home" content="true"><link rel="stylesheet" href="./motion-lab/motion-library.css"><link rel="stylesheet" href="./trace-registration/trace-registration.css"><link rel="stylesheet" href="./workbench-flow/flow.css?v=71"><link rel="stylesheet" href="./workbench-live/studio80.css?v=111"><link rel="stylesheet" href="./workbench-live/generate81.css"><link rel="stylesheet" href="./workbench-live/workspace-skin.css?v=editor1"><link rel="stylesheet" href="./workbench-live/workflow-chrome.css?v=2"><link rel="stylesheet" href="./workbench-live/drawing-workspace.css?v=113"><style>html,body{overscroll-behavior-y:contain}</style><link rel="stylesheet" href="/project-loading.css?v=42"></head>
   <body>
     <div id="editor-project-loading" data-error="false" role="status" aria-live="polite"><div><img class="loading-mark" src="/loading-mark.webp" width="224" height="224" alt=""><h2>Opening artwork</h2><p>Preparing the editor…</p><a href="/">Back to library</a><a class="retry" onclick="location.reload();return false" href="">Retry</a></div></div><div id="root"></div><script>setTimeout(()=>{const e=document.getElementById('editor-project-loading');if(!e.hidden&&e.querySelector('p').textContent==='Preparing the editor…'){e.dataset.error='true';e.querySelector('h2').textContent='Taking longer than expected';e.querySelector('p').textContent='Return to the library or try again.'}},60000)</script>
   <script type="module">
     const studio=new URLSearchParams(location.search).get('studio');
     if(studio==='halftone'||studio==='photo'){
       const launch=()=>{
-        const button=[...document.querySelectorAll('button')].find(b=>b.textContent.trim().toLowerCase()===(studio==='photo'?'import image':'line halftone'));
+        const button=[...document.querySelectorAll('button')].find(b=>(b.getAttribute('aria-label')||b.textContent).trim().toLowerCase()===(studio==='photo'?'import image':'line halftone'));
         if(button){observer.disconnect();button.click()}
       };
       const observer=new MutationObserver(launch);

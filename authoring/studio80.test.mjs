@@ -101,7 +101,7 @@ test('existing workbench stage actions open correct tools and preserve selection
  const state={},pick=k=>v=>state[k]=v
  const bind=new Function('setFlowMake','ve','Q','un','ui80','Me','ae','L','ne','j','se','xe','setAdvanced83','clearStack89','setStackAdd88','B','currentSource','Dt','openCreateSource102','lastCreateDraft',code+';return stage80')
  const stage=bind(pick('menu'),pick('view'),true,assert.fail,{setPane:pick('pane')},pick('boundary'),pick('mode'),null,[{id:'fixed'},{id:'tail'}],{fixed:{frameCount:1},tail:{frameCount:6}},pick('id'),pick('tab'),pick('advanced'),pick('stack'),pick('frameAdd'),pick('drawing'),()=>null,()=>({}),pick('sourceMode'),()=>null)
- stage('create');assert.equal(state.tab,'layers')
+ stage('create');assert.equal(state.tab,'canvas')
  stage('animate');assert.equal(state.advanced,false);assert.equal(state.id,'tail');assert.equal(state.mode,'composer');assert.equal(state.tab,'properties')
  stage('experience');assert.equal(state.view,'walkaround-3d');assert.equal(state.id,'tail')
 })
