@@ -1,0 +1,40 @@
+.itb-motion-dialog,.itb-motion-rating{color:#f0f0f4;background:#0c0c10;border:1px solid #43434a;box-shadow:0 18px 72px #000b;font:14px/1.45 ui-monospace,Consolas,monospace;color-scheme:dark}
+.itb-motion-dialog{position:fixed;inset:0;margin:auto;width:min(860px,calc(100% - 24px));max-height:min(790px,calc(100dvh - 24px));padding:18px;overflow:auto;overscroll-behavior:contain}
+.itb-motion-dialog::backdrop{background:#000b}
+.itb-motion-dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.itb-motion-dialog h2{color:#00f0ff;font-size:21px;letter-spacing:.04em;margin:0}
+.itb-motion-dialog h3{font-size:14px;line-height:1.25;margin:0;color:#fff}
+.itb-motion-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.itb-motion-dialog button,.itb-motion-dialog a,.itb-motion-dialog input,.itb-motion-dialog select,.itb-motion-rating button{border:1px solid #464650;background:#181820;color:#fff;min-height:38px;border-radius:3px;padding:5px 10px;text-decoration:none}
+.itb-motion-dialog a{display:inline-flex;align-items:center;color:#ff82bd}
+.itb-motion-dialog button,.itb-motion-dialog a,.itb-motion-dialog summary,.itb-motion-rating button,.itb-motion-rating summary{cursor:pointer}
+.itb-motion-dialog .itb-motion-bright{background:#00f0ff;color:#050505;font-weight:800}
+.itb-motion-dialog button:focus-visible,.itb-motion-dialog a:focus-visible,.itb-motion-dialog input:focus-visible,.itb-motion-dialog select:focus-visible,.itb-motion-rating button:focus-visible,.itb-motion-rating summary:focus-visible{outline:2px solid #ff91c2;outline-offset:3px}
+.itb-motion-note{color:#bdbdc7;margin:8px 0;font-size:13px}
+.itb-motion-dialog input{flex:1 1 11rem;min-width:0}
+.itb-motion-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
+.itb-motion-grid article{display:flex;flex-direction:column;gap:6px;border:1px solid #36363f;background:#111116;padding:8px;min-width:0}
+.itb-motion-dialog .itb-motion-preview{position:relative;padding:0;background:#000;border-color:#272733}
+.itb-motion-preview img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;display:block}
+.itb-motion-preview::after{content:"PLAY";position:absolute;right:4px;bottom:4px;padding:1px 4px;background:#111e;color:#00f0ff;font-size:11px}
+.itb-motion-preview[aria-pressed=true]::after{content:"PAUSE"}
+.itb-motion-grid small,.itb-motion-tests{color:#c1c2ca;font-size:12px}
+.itb-motion-tests table{width:100%;font-size:11px;margin-top:8px}
+.itb-motion-tests th,.itb-motion-tests td{border:1px solid #32323a;padding:3px;text-align:center}
+.itb-motion-rating{position:fixed;left:12px;bottom:65px;z-index:75;max-width:calc(100% - 24px);padding:4px 10px}
+.itb-motion-rating summary{color:#ff9ccc;line-height:30px}
+.itb-motion-rating p{margin:4px 0}
+@media(max-width:520px){.itb-motion-dialog{padding:10px}.itb-motion-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.itb-motion-tests{overflow:auto}.itb-motion-rating{bottom:90px;font-size:12px}}
+
+/* Import is the default action. Samples open on demand. */
+.itb-motion-dialog{box-sizing:border-box;width:min(380px,calc(100% - 24px));max-height:min(620px,calc(100dvh - 24px));padding:16px}
+.itb-motion-dialog h2{font-size:17px;letter-spacing:.02em}
+.itb-motion-dialog .itb-motion-file{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:16px}
+.itb-motion-dialog .itb-motion-icon{display:inline-grid;place-items:center;box-sizing:border-box;width:42px;height:42px;min-height:42px;padding:0;color:#d8d8e1}
+.itb-motion-dialog .itb-motion-icon:hover,.itb-motion-dialog .itb-motion-icon[aria-expanded=true]{color:#00f0ff;border-color:#00a5b0}
+.itb-motion-alternatives{display:flex;justify-content:center;gap:8px;margin-top:9px}
+#itb-motion-samples{margin-top:12px;padding-top:4px;border-top:1px solid #36363f}
+#itb-motion-samples[hidden]{display:none}
+.itb-motion-dialog .itb-motion-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:6px}
+.itb-motion-dialog .itb-motion-grid article{padding:6px}
+.itb-motion-dialog .itb-motion-preview img{max-height:70px}

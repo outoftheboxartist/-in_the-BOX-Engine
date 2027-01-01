@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Witness · In the Box Engine</title><style>body{margin:0;background:#08090e;color:white;font-family:system-ui}p{padding:24px}a{color:#5de9e6}</style></head><body><p>Loading The Witness… <a href="/">Back to library</a></p><script type="module">
+import {studio} from '/workbench-live/witness.mjs?v=library123';
+import {localWrite} from '/workbench-live/local-projects.mjs';
+import {cloudQueue} from '/workbench-live/cloud-projects.mjs?v=2';
+studio(async data=>{const id='witness-'+crypto.randomUUID(),card={id,name:data.projectName||'The Witness',data,count:data.zones.length,savedAt:Date.now(),thumbnail:'/project-thumbnails/witness.webp'};await localWrite(card);cloudQueue(card);location.assign('/editor.html?work=1&local='+encodeURIComponent(id))}).catch(e=>{document.querySelector('p').textContent='Could not load The Witness. Reload to retry.'});
+</script></body></html>

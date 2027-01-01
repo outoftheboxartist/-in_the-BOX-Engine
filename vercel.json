@@ -1,0 +1,10 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": "web",
+  "rewrites": [
+    { "source": "/signin-with-chatgpt", "destination": "/signin.html" },
+    { "source": "/signout-with-chatgpt", "destination": "/signin.html" }
+  ]
+}

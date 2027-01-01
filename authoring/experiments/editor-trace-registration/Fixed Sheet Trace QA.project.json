@@ -1,0 +1,257 @@
+{
+  "schemaVersion": "2.0",
+  "projectName": "Untitled Sheet",
+  "fileName": "untitled.svg",
+  "svgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" data-editor-layout=\"sheet\" viewBox=\"0 0 241.29999999999998 190.5\" width=\"100%\" height=\"100%\"><g data-editor-added=\"true\" transform=\"matrix(0.45357142857142857 0 0 0.45357142857142857 57.14999999999999 0)\"><g><g fill=\"#10b981\" fill-opacity=\"0.8\" stroke=\"#ffffff\" stroke-width=\"1\"><path d=\"M 170.0 20.0 L 186.0 20.0 L 186.0 41.0 L 170.0 41.0 Z\" data-zone-id=\"art-0b7897dc-0aa8-47dd-b73a-c74985281310-1\" id=\"art-0b7897dc-0aa8-47dd-b73a-c74985281310-1\" data-editor-label=\"edge-and-small trace\" role=\"button\"/><path d=\"M 0.0 95.0 L 61.0 95.0 L 61.0 314.0 L 0.0 314.0 Z\" data-zone-id=\"art-0b7897dc-0aa8-47dd-b73a-c74985281310-2\" id=\"art-0b7897dc-0aa8-47dd-b73a-c74985281310-2\" data-editor-label=\"edge-and-small trace 2\" role=\"button\"/><path d=\"M 211.0 200.0 L 217.0 216.0 L 241.0 322.0 L 150.0 356.0 L 150.0 215.0 Z\" data-zone-id=\"art-0b7897dc-0aa8-47dd-b73a-c74985281310-3\" id=\"art-0b7897dc-0aa8-47dd-b73a-c74985281310-3\" data-editor-label=\"edge-and-small trace 3\" role=\"button\"/></g></g></g></svg>",
+  "originalSvgContent": "<svg xmlns=\"http://www.w3.org/2000/svg\" data-editor-layout=\"sheet\" viewBox=\"0 0 241.29999999999998 190.5\"><g data-editor-added=\"true\" transform=\"matrix(0.45357142857142857 0 0 0.45357142857142857 57.14999999999999 0)\"><g><g fill=\"#10b981\" fill-opacity=\"0.8\" stroke=\"#ffffff\" stroke-width=\"1\"><path d=\"M 170.0 20.0 L 186.0 20.0 L 186.0 41.0 L 170.0 41.0 Z\" data-zone-id=\"art-0b7897dc-0aa8-47dd-b73a-c74985281310-1\" id=\"art-0b7897dc-0aa8-47dd-b73a-c74985281310-1\" data-editor-label=\"edge-and-small trace\"/><path d=\"M 0.0 95.0 L 61.0 95.0 L 61.0 314.0 L 0.0 314.0 Z\" data-zone-id=\"art-0b7897dc-0aa8-47dd-b73a-c74985281310-2\" id=\"art-0b7897dc-0aa8-47dd-b73a-c74985281310-2\" data-editor-label=\"edge-and-small trace 2\"/><path d=\"M 211.0 200.0 L 217.0 216.0 L 241.0 322.0 L 150.0 356.0 L 150.0 215.0 Z\" data-zone-id=\"art-0b7897dc-0aa8-47dd-b73a-c74985281310-3\" id=\"art-0b7897dc-0aa8-47dd-b73a-c74985281310-3\" data-editor-label=\"edge-and-small trace 3\"/></g></g></g></svg>",
+  "zones": [
+    {
+      "id": "art-0b7897dc-0aa8-47dd-b73a-c74985281310-1",
+      "tagName": "path",
+      "originalId": "art-0b7897dc-0aa8-47dd-b73a-c74985281310-1",
+      "defaultName": "art-0b7897dc-0aa8-47dd-b73a-c74985281310-1"
+    },
+    {
+      "id": "art-0b7897dc-0aa8-47dd-b73a-c74985281310-2",
+      "tagName": "path",
+      "originalId": "art-0b7897dc-0aa8-47dd-b73a-c74985281310-2",
+      "defaultName": "art-0b7897dc-0aa8-47dd-b73a-c74985281310-2"
+    },
+    {
+      "id": "art-0b7897dc-0aa8-47dd-b73a-c74985281310-3",
+      "tagName": "path",
+      "originalId": "art-0b7897dc-0aa8-47dd-b73a-c74985281310-3",
+      "defaultName": "art-0b7897dc-0aa8-47dd-b73a-c74985281310-3"
+    }
+  ],
+  "settings": {
+    "art-0b7897dc-0aa8-47dd-b73a-c74985281310-1": {
+      "zoneId": "art-0b7897dc-0aa8-47dd-b73a-c74985281310-1",
+      "tagName": "path",
+      "originalId": "art-0b7897dc-0aa8-47dd-b73a-c74985281310-1",
+      "zoneName": "edge-and-small trace 1",
+      "frameCount": 6,
+      "windowWidth": 1,
+      "revealDirection": {
+        "dx": 1,
+        "dy": 0,
+        "angle": 0
+      },
+      "notes": "Added with Start Here. Original project layers were kept.",
+      "phase": 0,
+      "slitPitchMm": null,
+      "sourceId": null,
+      "lockToCommonAnchor": true,
+      "frameTransform": {
+        "offsetXMm": 0,
+        "offsetYMm": 0,
+        "scale": 1,
+        "rotationDeg": 0,
+        "opacity": 1
+      },
+      "palette": {
+        "preset": "original",
+        "tintHex": "#00f0ff",
+        "tintStrength": 0,
+        "hueShiftDeg": 0,
+        "saturation": 1,
+        "contrast": 1
+      },
+      "zOrder": 0,
+      "muted": false,
+      "isStatic": false
+    },
+    "art-0b7897dc-0aa8-47dd-b73a-c74985281310-2": {
+      "zoneId": "art-0b7897dc-0aa8-47dd-b73a-c74985281310-2",
+      "tagName": "path",
+      "originalId": "art-0b7897dc-0aa8-47dd-b73a-c74985281310-2",
+      "zoneName": "edge-and-small trace 2",
+      "frameCount": 6,
+      "windowWidth": 1,
+      "revealDirection": {
+        "dx": 1,
+        "dy": 0,
+        "angle": 0
+      },
+      "notes": "Added with Start Here. Original project layers were kept.",
+      "phase": 0,
+      "slitPitchMm": null,
+      "sourceId": null,
+      "lockToCommonAnchor": true,
+      "frameTransform": {
+        "offsetXMm": 0,
+        "offsetYMm": 0,
+        "scale": 1,
+        "rotationDeg": 0,
+        "opacity": 1
+      },
+      "palette": {
+        "preset": "original",
+        "tintHex": "#00f0ff",
+        "tintStrength": 0,
+        "hueShiftDeg": 0,
+        "saturation": 1,
+        "contrast": 1
+      },
+      "zOrder": 1,
+      "muted": false,
+      "isStatic": false
+    },
+    "art-0b7897dc-0aa8-47dd-b73a-c74985281310-3": {
+      "zoneId": "art-0b7897dc-0aa8-47dd-b73a-c74985281310-3",
+      "tagName": "path",
+      "originalId": "art-0b7897dc-0aa8-47dd-b73a-c74985281310-3",
+      "zoneName": "edge-and-small trace 3",
+      "frameCount": 6,
+      "windowWidth": 1,
+      "revealDirection": {
+        "dx": 1,
+        "dy": 0,
+        "angle": 0
+      },
+      "notes": "Added with Start Here. Original project layers were kept.",
+      "phase": 0,
+      "slitPitchMm": null,
+      "sourceId": null,
+      "lockToCommonAnchor": true,
+      "frameTransform": {
+        "offsetXMm": 0,
+        "offsetYMm": 0,
+        "scale": 1,
+        "rotationDeg": 0,
+        "opacity": 1
+      },
+      "palette": {
+        "preset": "original",
+        "tintHex": "#00f0ff",
+        "tintStrength": 0,
+        "hueShiftDeg": 0,
+        "saturation": 1,
+        "contrast": 1
+      },
+      "zOrder": 2,
+      "muted": false,
+      "isStatic": false
+    }
+  },
+  "updatedAt": "2026-12-17T08:08:39.604Z",
+  "printSpec": {
+    "widthMm": 241.29999999999998,
+    "heightMm": 190.5,
+    "marginMm": 14,
+    "dpi": 300,
+    "plateGapMm": 8,
+    "includeRegistrationMarks": true,
+    "paperColor": "#080b10"
+  },
+  "commonAnchor": {
+    "x": 120.64999999999999,
+    "y": 95.25
+  },
+  "frameSources": {},
+  "viewerPaths": [
+    {
+      "id": "preset-horizontal",
+      "name": "Horizontal Walk (L → R)",
+      "preset": "horizontal",
+      "viewingDistanceMm": 600,
+      "waypoints": [
+        {
+          "xMm": -320,
+          "yMm": 0
+        },
+        {
+          "xMm": 320,
+          "yMm": 0
+        }
+      ]
+    },
+    {
+      "id": "preset-vertical",
+      "name": "Vertical Walk (Low → High)",
+      "preset": "vertical",
+      "viewingDistanceMm": 600,
+      "waypoints": [
+        {
+          "xMm": 0,
+          "yMm": 300
+        },
+        {
+          "xMm": 0,
+          "yMm": -300
+        }
+      ]
+    },
+    {
+      "id": "preset-diag-ne",
+      "name": "Diagonal 45° (SW → NE)",
+      "preset": "diag-ne",
+      "viewingDistanceMm": 600,
+      "waypoints": [
+        {
+          "xMm": -260,
+          "yMm": 260
+        },
+        {
+          "xMm": 260,
+          "yMm": -260
+        }
+      ]
+    },
+    {
+      "id": "preset-diag-nw",
+      "name": "Diagonal 135° (SE → NW)",
+      "preset": "diag-nw",
+      "viewingDistanceMm": 600,
+      "waypoints": [
+        {
+          "xMm": 260,
+          "yMm": 260
+        },
+        {
+          "xMm": -260,
+          "yMm": -260
+        }
+      ]
+    }
+  ],
+  "gridPose3D": {
+    "gapMm": 8,
+    "shiftXMm": 0,
+    "shiftYMm": 0,
+    "tiltXDeg": 0,
+    "tiltYDeg": 0,
+    "twistZDeg": 0
+  },
+  "savedGridPoses": [
+    {
+      "id": "pose-8mm",
+      "name": "Parallel 8 mm",
+      "pose": {
+        "gapMm": 8,
+        "shiftXMm": 0,
+        "shiftYMm": 0,
+        "tiltXDeg": 0,
+        "tiltYDeg": 0,
+        "twistZDeg": 0
+      }
+    },
+    {
+      "id": "pose-16mm",
+      "name": "Parallel 16 mm",
+      "pose": {
+        "gapMm": 16,
+        "shiftXMm": 0,
+        "shiftYMm": 0,
+        "tiltXDeg": 0,
+        "tiltYDeg": 0,
+        "twistZDeg": 0
+      }
+    }
+  ],
+  "walkaroundStudio": {
+    "marks": [],
+    "ink": [],
+    "timing": {}
+  }
+}

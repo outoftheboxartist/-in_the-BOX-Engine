@@ -1,0 +1,1650 @@
+import {PHASE_TITLES} from "./utils/phaseStudies";
+import {ProjectLibrary} from "./components/ProjectLibrary";
+import {artworkThumbnail,listShelfRecords,saveShelfRecord,type ProjectCard,type ShelfRecord} from "./utils/projectShelf";
+import {makeStillContrast,stillFrameOrder,type StillTreatment} from "./utils/stillPoses";
+import projectCounts from "./assets/project-counts.json";
+const projectThumbnails = import.meta.glob("./assets/project-thumbs/*.webp", { eager:true, query:"?inline", import:"default" }) as Record<string,string>;
+import { makePrintPackage } from "./utils/quickPrint";
+import { loadFilesToFrameSource } from "./utils/gifSampler";
+import { LiveZoneControls } from "./components/LiveZoneControls";
+import { ZonePlacementControls } from "./components/ZonePlacementControls";
+import {NEUTRAL_BOUNDARY,type BoundaryPlacement} from "./utils/zoneBoundary";
+import { fitLiveZone,sourceFrameRange } from "./utils/liveZoneOptics";
+import { ReferenceStudio, loadReference, placeReference, type ReferencePart } from "./components/ReferenceStudio";
+import { fitPredatorStory } from "./utils/predatorStory";
+import { fitLaptopFrame } from "./utils/laptopFrame";
+import { makePaintedMaskProject } from "./utils/paintedMask";
+import { LAB_VARIANTS, makeLabProject, makeLabSources } from "./utils/directionLab";
+import { SHOAL_GAP, SHOAL_ROUTE } from "./utils/outerShoals";
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useState, useEffect, useRef, useMemo } from "react";
+import { ZoneListSidebar } from "./components/ZoneListSidebar";
+import { SvgCanvas } from "./components/SvgCanvas";
+import { ZonePropertiesPanel } from "./components/ZonePropertiesPanel";
+import {
+  DEFAULT_FRAME_TRANSFORM,
+  DEFAULT_GRID_POSE_3D,
+  DEFAULT_PRINT_SPEC,
+  DEFAULT_SAVED_GRID_POSES,
+  DEFAULT_VIEWER_PATHS,
+  DEFAULT_ZONE_PALETTE,
+  FrameSource,
+  GridPose3D,
+  PrintSpec,
+  ProjectData,
+  SavedGridPose,
+  SVGZoneInfo,
+  ViewerPath,
+  ZoneSettings,
+} from "./types";
+import { SAMPLE_SVGS } from "./sampleSvgs";
+import { instrumentSVG, createDefaultSettingsForZones, isBackgroundCanvasRect } from "./svgParser";
+import {
+  Download,
+  Upload,
+  RotateCcw,
+  Undo2,
+  Redo2,
+  HelpCircle,
+  CheckCircle2,
+  Eye,
+  Compass,
+  Box,
+  Layers,
+  Images,
+  AlertTriangle,
+  X,
+} from "lucide-react";
+import { ImageTracerModal } from "./components/ImageTracerModal";
+import { ColorPickerTracerModal } from "./components/ColorPickerTracerModal";
+import { ExportPreviewModal } from "./components/ExportPreviewModal";
+import { ViewerPathPreview } from "./components/ViewerPathPreview";
+import { Walkaround3D } from "./components/Walkaround3D";
+import { CruciformIcon } from "./components/CruciformIcon";
+import {
+  buildTopMaskSvgString,
+  detectMaskConflicts,
+  getEffectivePitchMm,
+  beginBoundaryPlacement,editNativeBoundary,computeSheetLayout,extractAllZoneGeometriesMm,
+  parseSvgViewBox,
+} from "./utils/interlaceEngine";
+import {
+  CURRENT_SCHEMA_VERSION,
+  validateAndMigrateProjectJson,
+} from "./utils/projectSchema";
+import {
+  buildFourZoneButterflyFixture,
+  buildMotionFossilsFixture,
+} from "./utils/fixtures";
+import externalProjectExample from "../examples/external-project-example.json";
+
+const DEMOS = [
+  { id:"eclipse-array", name:PHASE_TITLES["eclipse-array"] },
+  { id:"signal-pixels", name:PHASE_TITLES["signal-pixels"] },
+  { id: "silver-duet", name: "Silver Duet" },
+  { id: "fourfold-eclipse", name: "Fourfold Eclipse" },
+  { id: "hard-edge-wingbeat", name: "Hard-Edge Wingbeat" },
+  { id: "night-bloom", name: "Night Bloom · Painted Mask" },
+  { id: "night-bloom-depth", name: "Night Bloom · Wing Depth" },
+  { id: "direction-lab", name: "Direction Lab" },
+  { id: "outer-shoals", name: "Outer Shoals" },
+  { id: "waveform-crossing", name: "Waveform Crossing" },
+  { id: "current-of-three", name: "Current of Three" },
+  { id: "laptop-frame", name: "Hinged Frame · Laptop Fish Test" },
+  { id: "blue-undertow", name: "Blue Undertow · Fish, bones and counting bubbles" },
+  { id: "last-current", name: "The Last Current · Hinged Frame" },
+];
+
+export default function App() {
+  const jsonFileInputRef = useRef<HTMLInputElement>(null);
+
+  // Core Project State (v2.0 superset, 100% backward compatible with v1.0)
+  const [projectName, setProjectName] = useState<string>("Monarch Quartet (4-Zone Butterfly)");
+  const [fileName, setFileName] = useState<string>("monarch-quartet-butterfly.svg");
+  const [showDemos, setShowDemos] = useState(false);
+  const [savedProjects,setSavedProjects] = useState<ShelfRecord[]>([]);
+  const [shelfBusy,setShelfBusy] = useState(false);
+  useEffect(()=>{
+    let alive=true;
+    void listShelfRecords().then(async current=>{
+      let legacy: {name:string;data:unknown}[]=[];
+      try{const value=JSON.parse(localStorage.getItem("inthebox-reference-projects-v1")||"[]");if(Array.isArray(value))legacy=value;}catch{}
+      if(alive)setSavedProjects(current);
+      for(const old of legacy){
+        if(!old?.name||current.some(r=>r.id===old.name))continue;
+        const checked=validateAndMigrateProjectJson(old.data);
+        if(!checked.ok||!checked.project)continue;
+        const data=checked.project;
+        const record={id:old.name,name:old.name,data,count:countWindows(data),thumbnail:await artworkThumbnail(data)};
+        try{await saveShelfRecord(record)}catch{}
+        if(alive)setSavedProjects(prev=>prev.some(r=>r.id===record.id)?prev:[record,...prev]);
+      }
+    }).catch(()=>{});return()=>{alive=false;};
+  },[]);
+  const [localSave, setLocalSave] = useState<"saved" | "pending" | "failed">("pending");
+  const [showReferenceStudio, setShowReferenceStudio] = useState(false);
+  const [svgContent, setSvgContent] = useState<string | null>(null);
+  const [originalSvgContent, setOriginalSvgContent] = useState<string>("");
+  const [zones, setZones] = useState<SVGZoneInfo[]>([]);
+  const [zoneSettings, setZoneSettings] = useState<Record<string, ZoneSettings>>({});
+  const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
+  const [editorTools,setEditorTools]=useState<"composer"|"optics"|"placement">("composer");
+  const [editorPlacement,setEditorPlacement]=useState<BoundaryPlacement>(NEUTRAL_BOUNDARY);
+  const [showLayerPlacement,setShowLayerPlacement]=useState(false);
+  const editorBasis=useRef<ReturnType<typeof beginBoundaryPlacement>>(null);
+  const [hiddenZoneIds, setHiddenZoneIds] = useState<Record<string, boolean>>({});
+  const [soloZoneId, setSoloZoneId] = useState<string | null>(null);
+
+  // v2.0 Optical Workbench State
+  const [printSpec, setPrintSpec] = useState<PrintSpec>({ ...DEFAULT_PRINT_SPEC });
+  const [commonAnchor, setCommonAnchor] = useState<{ x: number; y: number }>({ x: 200, y: 200 });
+  const [frameSources, setFrameSources] = useState<Record<string, FrameSource>>({});
+  const [viewerPaths, setViewerPaths] = useState<ViewerPath[]>(
+    DEFAULT_VIEWER_PATHS.map((p) => ({ ...p, waypoints: p.waypoints.map((w) => ({ ...w })) }))
+  );
+  const [activePathId, setActivePathId] = useState<string>(DEFAULT_VIEWER_PATHS[0].id);
+  const [gridPose3D, setGridPose3D] = useState<GridPose3D>({ ...DEFAULT_GRID_POSE_3D });
+  const [savedGridPoses, setSavedGridPoses] = useState<SavedGridPose[]>(
+    DEFAULT_SAVED_GRID_POSES.map((p) => ({ ...p, pose: { ...p.pose } }))
+  );
+
+  // Primary Workspace Mode: Editor | Viewer Path | 3D Walkaround
+  const [workspaceMode, setWorkspaceMode] = useState<"editor" | "viewer-path" | "walkaround-3d">("editor");
+
+  // Modal & Notification Toast State
+  const [showWelcome, setShowWelcome] = useState<boolean>(false);
+  const [statusMessage, setStatusMessage] = useState<{
+    text: string;
+    type: "success" | "error" | "info";
+  } | null>(null);
+  const [importErrorReport, setImportErrorReport] = useState<{
+    fileName: string;
+    errors: string[];
+  } | null>(null);
+
+  // Mobile View Tabs State (for Editor mode)
+  const [activeMobileTab, setActiveMobileTab] = useState<"layers" | "canvas" | "properties">("canvas");
+
+  // Modals
+  const [isImageTracerOpen, setIsImageTracerOpen] = useState<boolean>(false);
+  const [isColorTracerOpen, setIsColorTracerOpen] = useState<boolean>(false);
+  const [droppedImageFile, setDroppedImageFile] = useState<File | null>(null);
+  const [isExportPreviewOpen, setIsExportPreviewOpen] = useState<boolean>(false);
+  const [quickPrintBusy,setQuickPrintBusy]=useState(false);
+  const quickPrintLock=useRef(false);
+
+  // Canvas Editor Slicing Overlay State
+  const [isSlicingPreviewActive, setIsSlicingPreviewActive] = useState<boolean>(true);
+  const [slicingPhase, setSlicingPhase] = useState<number>(0.0);
+  const [slicingScale, setSlicingScale] = useState<number>(1.0);
+  const [slicingMode, setSlicingMode] = useState<"cutting" | "bars">("bars");
+
+  // Compute physical mask overlap conflicts whenever zones/settings change
+  const maskConflicts = useMemo(() => {
+    if (!svgContent || zones.length < 2) return [];
+    try {
+      return detectMaskConflicts(zones, zoneSettings, svgContent, printSpec);
+    } catch {
+      return [];
+    }
+  }, [svgContent, zones, zoneSettings, printSpec]);
+
+  useEffect(() => {
+    if (statusMessage) {
+      const timer = setTimeout(() => setStatusMessage(null), 4500);
+      return () => clearTimeout(timer);
+    }
+  }, [statusMessage]);
+
+  const showStatus = (text: string, type: "success" | "error" | "info" = "success") => {
+    setStatusMessage({ text, type });
+  };
+
+  // Apply a validated ProjectData object cleanly into active state
+  const applyProjectData = (proj: ProjectData, toastText?: string) => {
+    setProjectName(proj.projectName);
+    setFileName(proj.fileName);
+    setSvgContent(proj.svgContent);
+    setOriginalSvgContent(proj.originalSvgContent);
+    setZones(proj.zones);
+    setZoneSettings(proj.settings);
+    setHiddenZoneIds({});
+    setSoloZoneId(null);
+
+    const vb = parseSvgViewBox(proj.svgContent);
+    setPrintSpec(proj.printSpec ? { ...DEFAULT_PRINT_SPEC, ...proj.printSpec } : { ...DEFAULT_PRINT_SPEC });
+    setCommonAnchor(
+      proj.commonAnchor || { x: vb.minX + vb.vbWidth / 2, y: vb.minY + vb.vbHeight / 2 }
+    );
+    setFrameSources(proj.frameSources || {});
+    const paths =
+      proj.viewerPaths && proj.viewerPaths.length > 0
+        ? proj.viewerPaths
+        : DEFAULT_VIEWER_PATHS.map((p) => ({ ...p, waypoints: p.waypoints.map((w) => ({ ...w })) }));
+    setViewerPaths(paths);
+    setActivePathId(paths[0].id);
+    setGridPose3D(proj.gridPose3D ? { ...DEFAULT_GRID_POSE_3D, ...proj.gridPose3D } : { ...DEFAULT_GRID_POSE_3D });
+    setSavedGridPoses(
+      proj.savedGridPoses && proj.savedGridPoses.length > 0
+        ? proj.savedGridPoses
+        : DEFAULT_SAVED_GRID_POSES.map((p) => ({ ...p, pose: { ...p.pose } }))
+    );
+
+    const firstEditable = proj.zones.find((z) => !isBackgroundCanvasRect(z, proj.settings[z.id]));
+    setSelectedZoneId(firstEditable ? firstEditable.id : proj.zones[0]?.id || null);
+
+    if (toastText) showStatus(toastText, "success");
+  };
+
+  // Keep local work first. An explicit demo link opens a temporary independent copy.
+  const [portableDemo, setPortableDemo] = useState(() =>
+    document.querySelector('meta[name="inthebox-portable-demo"]')?.getAttribute("content") || null
+  );
+  const demoLink = portableDemo === "local-work" ? null : portableDemo || new URLSearchParams(window.location.search).get("demo");
+  const isEclipseDemo = demoLink === "fourfold-eclipse";
+  const isHardWingDemo = demoLink === "hard-edge-wingbeat";
+  const isRegisteredWing = demoLink === "night-bloom-depth";
+  const isPaintedMask = demoLink === "night-bloom" || isRegisteredWing;
+  const isDirectionLab = demoLink === "direction-lab";
+  const [labBottom, setLabBottom] = useState(0);
+  const isOuterShoals = demoLink === "outer-shoals";
+  const isWaveformDemo = demoLink === "waveform-crossing";
+  const isFishDemo = demoLink === "current-of-three";
+  const isPredatorStory = demoLink === "last-current";
+  const isUndertow = demoLink === "blue-undertow";
+  const isLaptopFrame = demoLink === "laptop-frame" || isPredatorStory;
+  const usesFrame = isLaptopFrame || isUndertow || Boolean(svgContent?.includes('data-inthebox-laptop-frame="true"'));
+  const explicitDemo = DEMOS.some(({ id }) => id === demoLink);
+  useEffect(() => {
+    let cancelled = false;
+    if (portableDemo==="local-work") return;
+    if(demoLink==="eclipse-array"||demoLink==="signal-pixels"){
+      const id=demoLink;
+      void import("./utils/phaseStudies").then(m=>{if(!cancelled){applyProjectData(m.makePhaseStudy(id));setWorkspaceMode("walkaround-3d");}})
+        .catch(err=>{if(!cancelled)setImportErrorReport({fileName:PHASE_TITLES[id],errors:[err instanceof Error?err.message:"This optical study could not load."]});});
+      return ()=>{cancelled=true;};
+    }
+    if (isUndertow) {
+      void import("./utils/blueUndertow").then(m=>m.makeUndertowProject()).then(p=>{
+        if (cancelled) return;
+        applyProjectData(p);setWorkspaceMode("walkaround-3d");
+      }).catch(()=>{if (!cancelled) setImportErrorReport({fileName:"Blue Undertow",errors:["The traced mural could not load."]});});
+      return ()=>{cancelled=true;};
+    }
+    if (isPaintedMask) {
+      void makePaintedMaskProject(isRegisteredWing).then(p=>{
+        if (cancelled) return;
+        applyProjectData(p);setWorkspaceMode("walkaround-3d");
+      }).catch(()=>{if (!cancelled) setImportErrorReport({fileName:"Night Bloom",errors:["The painted mask could not load."]});});
+      return ()=>{cancelled=true;};
+    }
+    if (isDirectionLab) {
+      setLabBottom(0);
+      applyProjectData(makeLabProject());
+      setWorkspaceMode("walkaround-3d");
+      return;
+    }
+    if (!explicitDemo) {
+      try {
+        const savedV2 = localStorage.getItem("inthebox_v2_project");
+        if (savedV2) {
+          const parsed = JSON.parse(savedV2);
+          const res = validateAndMigrateProjectJson(parsed);
+          if (res.ok && res.project) {
+            applyProjectData(res.project, "Restored active scanimation workbench session.");
+            if (res.project.projectName === "Afterimage Butterfly / Silver Duet") setWorkspaceMode("walkaround-3d");
+            return;
+          }
+        }
+  
+        // Legacy v1.0 localStorage fallback
+        const savedSvgContent = localStorage.getItem("inthebox_svgContent");
+        const savedZones = localStorage.getItem("inthebox_zones");
+        const savedZoneSettings = localStorage.getItem("inthebox_zoneSettings");
+        if (savedSvgContent && savedZones && savedZoneSettings) {
+          const legacyRaw = {
+            projectName: localStorage.getItem("inthebox_projectName") || "Restored Legacy Project",
+            fileName: localStorage.getItem("inthebox_fileName") || "legacy.svg",
+            svgContent: savedSvgContent,
+            originalSvgContent: localStorage.getItem("inthebox_originalSvgContent") || savedSvgContent,
+            zones: JSON.parse(savedZones),
+            settings: JSON.parse(savedZoneSettings),
+            updatedAt: new Date().toISOString(),
+          };
+          const res = validateAndMigrateProjectJson(legacyRaw);
+          if (res.ok && res.project) {
+            applyProjectData(res.project, "Migrated legacy v1.0 session to v2.0 workbench.");
+            return;
+          }
+        }
+  
+      } catch (err) {
+        console.warn("Could not restore local project:", err);
+      }
+    }
+    const demoAsset = isOuterShoals || isWaveformDemo || isFishDemo || isLaptopFrame
+      ? import("../examples/current-of-three.json")
+      : isHardWingDemo
+      ? import("../Fourfold Eclipse - Hard-Edge Wingbeat.json")
+      : isEclipseDemo
+        ? import("../Fourfold Eclipse - Matte Black Project.json")
+        : import("../Silver Duet - Scanimation Project.json");
+    void demoAsset.then(async ({ default: demo }) => {
+      const tuned = isOuterShoals || isWaveformDemo ? (await import("../examples/waveform-settings.json")).default : null;
+      if (cancelled) return;
+      const result = validateAndMigrateProjectJson(tuned ? {
+        ...demo, ...tuned, projectName: isOuterShoals ? "Outer Shoals" : "Waveform Crossing",
+        ...(isOuterShoals ? {
+          viewerPaths: [SHOAL_ROUTE],
+          gridPose3D: {...tuned.gridPose3D, gapMm: SHOAL_GAP},
+          savedGridPoses: [SHOAL_GAP, SHOAL_GAP + 4].map((gapMm, i) => ({
+            id: `shoal-gap-${i}`, name: `Flat · ${gapMm} mm`, pose: {...tuned.gridPose3D, gapMm},
+          })),
+        } : {}),
+      } : demo);
+      if (!result.ok || !result.project) throw new Error(result.errors.join("; "));
+      const project = isLaptopFrame ? fitLaptopFrame(result.project) : result.project;
+      const configured = isPredatorStory ? await fitPredatorStory(project) : project;
+      if (cancelled) return;
+      applyProjectData(configured);
+      setWorkspaceMode("walkaround-3d");
+    }).catch((err) => {
+      if (cancelled) return;
+      console.warn("Requested demo could not load:", err);
+      setImportErrorReport({ fileName: demoLink || "Default demo", errors: ["The demo could not load. Refresh to retry or choose another demo."] });
+      if (!explicitDemo) applyProjectData(buildFourZoneButterflyFixture());
+    });
+    return () => { cancelled = true; };
+  }, [portableDemo, explicitDemo, isEclipseDemo, isHardWingDemo, isFishDemo, isWaveformDemo, isOuterShoals, isDirectionLab, isPaintedMask, isRegisteredWing, isLaptopFrame, isPredatorStory, isUndertow]);
+
+  // Build current full v2.0 ProjectData snapshot
+  const buildCurrentProjectSnapshot = (): ProjectData => ({
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    projectName,
+    fileName,
+    svgContent: svgContent || "",
+    originalSvgContent,
+    zones,
+    settings: zoneSettings,
+    updatedAt: new Date().toISOString(),
+    printSpec,
+    commonAnchor,
+    frameSources,
+    viewerPaths,
+    gridPose3D,
+    savedGridPoses,
+  });
+
+  // All project updates land in a single shared history, including asynchronous source imports.
+  type HistoryState = { project:ProjectData; zone:string|null; path:string; hidden:Record<string,boolean>; solo:string|null; placement:BoundaryPlacement; basis:typeof editorBasis.current; demo:string|null; lab:number };
+  const history = useRef<{past:HistoryState[];future:HistoryState[];last:HistoryState|null;restoring:boolean;gesture:boolean;captured:boolean}>({past:[],future:[],last:null,restoring:false,gesture:false,captured:false});
+  const [historyAvailable,setHistoryAvailable] = useState({undo:false,redo:false});
+  const updateHistoryButtons=()=>{
+    const {past,future}=history.current;
+    setHistoryAvailable({undo:past.length>0,redo:future.length>0});
+  };
+  useEffect(()=>{
+    const h=history.current;
+    const next:HistoryState={project:buildCurrentProjectSnapshot(),zone:selectedZoneId,path:activePathId,hidden:hiddenZoneIds,solo:soloZoneId,placement:editorPlacement,basis:editorBasis.current,demo:demoLink,lab:labBottom};
+    if(h.restoring){h.restoring=false;h.last=next;updateHistoryButtons();return;}
+    if(h.last?.demo!==demoLink){h.past=[];h.future=[];h.last=null;updateHistoryButtons();}
+    const previous=h.last;
+    h.last=next;
+    if(!previous?.project.svgContent)return;
+    const p=previous.project,q=next.project;
+    const changed=Object.keys(q).some(key=>key!=="updatedAt"&&p[key as keyof ProjectData]!==q[key as keyof ProjectData])||previous.hidden!==next.hidden||previous.solo!==next.solo;
+    if(!changed)return;
+    if(!h.gesture||!h.captured){
+      h.past.push(previous);if(h.past.length>50)h.past.shift();
+      h.captured=h.gesture;
+      h.future=[];
+      updateHistoryButtons();
+    }
+  },[projectName,fileName,svgContent,originalSvgContent,zones,zoneSettings,printSpec,commonAnchor,frameSources,viewerPaths,gridPose3D,savedGridPoses,selectedZoneId,activePathId,hiddenZoneIds,soloZoneId,editorPlacement,demoLink,labBottom]);
+  useEffect(()=>{
+    const finish=()=>{history.current.gesture=false;history.current.captured=false;};
+    window.addEventListener("pointerup",finish);window.addEventListener("pointercancel",finish);window.addEventListener("blur",finish);
+    return()=>{window.removeEventListener("pointerup",finish);window.removeEventListener("pointercancel",finish);window.removeEventListener("blur",finish);};
+  },[]);
+  function stepHistory(forward=false){
+    const h=history.current;
+    const entry=(forward?h.future:h.past).pop();
+    if(!entry||!h.last)return;
+    (forward?h.past:h.future).push(h.last);
+    h.restoring=true;
+    applyProjectData(entry.project);
+    setSelectedZoneId(entry.zone);setActivePathId(entry.path);setHiddenZoneIds(entry.hidden);setSoloZoneId(entry.solo);
+    setEditorPlacement(entry.placement);editorBasis.current=entry.basis;
+    setLabBottom(entry.lab);
+    updateHistoryButtons();
+  }
+  useEffect(()=>{
+    const listener=(e:KeyboardEvent)=>{
+      if(!(e.metaKey||e.ctrlKey)||e.altKey||!["z","y"].includes(e.key.toLowerCase())||(e.target as HTMLElement)?.closest?.("input, textarea, [contenteditable=true]")||document.querySelector('[aria-modal="true"]'))return;
+      e.preventDefault();stepHistory(e.shiftKey||e.key.toLowerCase()==="y");
+    };
+    window.addEventListener("keydown",listener);return()=>window.removeEventListener("keydown",listener);
+  },[]);
+  const countWindows=(p:ProjectData)=>p.zones.filter(z=>p.settings[z.id]&&!p.settings[z.id].muted&&!p.settings[z.id].isStatic&&!isBackgroundCanvasRect(z,p.settings[z.id])).length;
+  const saveActiveToLibrary=async()=>{
+    if(shelfBusy||!svgContent)return;
+    const data=buildCurrentProjectSnapshot(),name=data.projectName.trim()||"Untitled project";
+    setShelfBusy(true);
+    try{
+      const record:ShelfRecord={id:name,name,data,count:countWindows(data),thumbnail:await artworkThumbnail(data)};
+      await saveShelfRecord(record);
+      setSavedProjects(prev=>[record,...prev.filter(c=>c.id!==record.id)]);
+      showStatus(`Saved “${name}” in the project library on this device.`);
+    }catch{showStatus("The browser couldn’t save this project. Save JSON makes a backup.","error");}
+    finally{setShelfBusy(false);}
+  };
+  const openShelfProject=(record:ShelfRecord)=>{
+    if(workspaceMode==="editor") setActiveMobileTab("layers");
+    setPortableDemo("local-work");setShowDemos(false);
+    applyProjectData(record.data,`Opened “${record.name}”.`);
+  };
+  const pngForZone = useRef<{id:string;source:FrameSource}|null>(null);
+  const [pendingStill,setPendingStill] = useState<{id:string;source:FrameSource}|null>(null);
+  const [stillColor,setStillColor] = useState("#080b11");
+  const [stillBusy,setStillBusy] = useState(false);
+  const zoneImportSession=useRef(0);
+  useEffect(()=>{zoneImportSession.current++;setPendingStill(null);pngForZone.current=null;},[demoLink]);
+  const applyStillTreatment=async(treatment:StillTreatment)=>{
+    const pending=pngForZone.current;
+    if(!pending||!zoneSettings[pending.id]||stillBusy)return;
+    const session=zoneImportSession.current;
+    const frames=[pending.source.frames[0]];
+    setStillBusy(true);
+    try{
+      if(treatment!=="hold")frames.push(await makeStillContrast(frames[0],treatment,stillColor));
+      if(zoneImportSession.current!==session||pngForZone.current!==pending)return;
+      const source={...pending.source,kind:"images" as const,frames,frameDelaysMs:undefined,
+        name:pending.source.name+(treatment==="hold"?"":treatment==="solid"?" + solid":" + inverse")};
+      setFrameSources(prev=>({...prev,[source.id]:source}));
+      setZoneSettings(prev=>{
+        const zone=prev[pending.id];if(!zone)return prev;
+        const optical=treatment==="hold"?{}:fitLiveZone(getEffectivePitchMm(zone),2,zone.windowWidth,"auto");
+        return {...prev,[pending.id]:{...zone,...optical,sourceId:source.id,selectedFrameIndices:stillFrameOrder(treatment==="hold"?zone.frameCount:2,treatment)}};
+      });
+      setPendingStill(null);pngForZone.current=null;showStatus(treatment==="hold"?"Still added without changing the optical frame count.":"Added a two-frame reveal.");
+    }catch(err){showStatus(err instanceof Error?err.message:"Could not prepare this still.","error");}
+    finally{setStillBusy(false);}
+  };
+
+  const giveAngle = (zoneId: string, angle: number) => {
+    if (!Number.isFinite(angle)) return;
+    const a=angle*Math.PI/180;
+    setZoneSettings(prev=>prev[zoneId]?{...prev,[zoneId]:{...prev[zoneId],revealDirection:{angle,dx:Math.cos(a),dy:Math.sin(a)}}}:prev);
+  };
+  const addReference = async (part: ReferencePart) => {
+    const ns="http://www.w3.org/2000/svg";
+    const seed=svgContent || `<svg xmlns="${ns}" viewBox="0 0 ${printSpec.widthMm} ${printSpec.heightMm}"></svg>`;
+    const doc = new DOMParser().parseFromString(seed,"image/svg+xml");
+    const root=doc.documentElement;
+    if(root.localName!=="svg")throw new Error("Open a valid SVG canvas first.");
+    const [x,y,w,h]=(root.getAttribute("viewBox")||"0 0 400 400").split(/[\s,]+/).map(Number);
+    if(!Number.isFinite(w/h)||w<=0||h<=0)throw new Error("The artwork canvas is missing a usable size.");
+    const n=part.name.trim()||"Freeform zone";
+    const insertZone=part.points.length>=3||part.side==="bottom"&&!selectedZoneId;
+    let zid=selectedZoneId;
+    if(insertZone){
+      const polygon=doc.createElementNS(ns,"polygon");
+      zid=`freeform-${crypto.randomUUID()}`;
+      polygon.setAttribute("id",zid); polygon.setAttribute("data-zone-id",zid);
+      polygon.setAttribute("fill","#42b1b4");polygon.setAttribute("fill-opacity",".28");
+      polygon.setAttribute("stroke","#70e2e9");polygon.setAttribute("stroke-width",String(w/350));
+      const pts=part.points.length>=3?part.points:[[0,0],[1,0],[1,1],[0,1]];
+      polygon.setAttribute("points",pts.map(([u,v])=>`${(x+u*w).toFixed(3)},${(y+v*h).toFixed(3)}`).join(" "));
+      root.append(polygon);
+    }
+    let source: FrameSource | null=null;
+    if(part.photo&&part.side!=="guide"){
+      const c=document.createElement("canvas");
+      const f=1200/Math.max(w,h);c.width=Math.max(1,Math.round(w*f));c.height=Math.max(1,Math.round(h*f));
+      const ctx=c.getContext("2d")!;
+      const old=root.querySelector('image[data-inthebox-mask-art="true"]');
+      if(part.side==="top"&&old?.getAttribute("href")){
+        const o=await loadReference(old.getAttribute("href")!);ctx.drawImage(o,0,0,c.width,c.height);
+      }
+      const im=await loadReference(part.photo);
+      placeReference(ctx,im,c.width,c.height,part);
+      const data=c.toDataURL("image/webp",.9);
+      if(part.side==="top"){
+        const image=doc.createElementNS(ns,"image");
+        for(const [key,val] of Object.entries({"data-inthebox-mask-art":"true",x,y,width:w,height:h,href:data}))image.setAttribute(key,String(val));
+        old?.remove();root.prepend(image);
+      }else if(zid){
+        source={id:`reference-${crypto.randomUUID()}`,name:n+" rear artwork",kind:"images",width:c.width,height:c.height,frames:[data],createdAt:new Date().toISOString()};
+      }
+    }
+    const raw = new XMLSerializer().serializeToString(doc);
+    const {zones:nextZones,instrumentedSvgContent}=instrumentSVG(raw);
+    if(insertZone&&!nextZones.some(z=>z.id===zid))throw new Error("The outline couldn’t be turned into a zone.");
+    const freshSettings={...zoneSettings};
+    if(insertZone&&zid){
+      const a=(Number.isFinite(part.angle)?part.angle:0)*Math.PI/180;
+      const pitch=Math.max(.5,Math.min(30,part.pitch||6));
+      freshSettings[zid]={zoneId:zid,originalId:zid,tagName:"polygon",zoneName:n,
+        frameCount:Math.max(2,Math.min(16,Math.round(part.frames||6))),
+        revealDirection:{angle:part.angle||0,dx:Math.cos(a),dy:Math.sin(a)},phase:0,
+        slitPitchMm:pitch,windowWidth:Math.max(.05,Math.min(pitch*.95,part.width||.85)),
+        zOrder:Math.max(0,...(Object.values(zoneSettings) as ZoneSettings[]).map(z=>z.zOrder??0))+1,
+        lockToCommonAnchor:true,notes:"Hand-traced from Freeform & Reference."};
+    }
+    if(source&&zid&&freshSettings[zid]){
+      const z=freshSettings[zid];
+      freshSettings[zid]={...z,sourceId:source.id,lockToCommonAnchor:true,frameTransform:{...DEFAULT_FRAME_TRANSFORM,
+        offsetXMm:(x+w/2-(svgContent?commonAnchor.x:x+w/2))*Math.min(printSpec.widthMm/w,printSpec.heightMm/h),
+        offsetYMm:(y+h/2-(svgContent?commonAnchor.y:y+h/2))*Math.min(printSpec.widthMm/w,printSpec.heightMm/h)
+      },selectedFrameIndices:Array.from({length:z.frameCount},()=>0)};
+      const src=source;setFrameSources(prev=>({...prev,[src.id]:src}));
+    }
+    setSvgContent(instrumentedSvgContent);setOriginalSvgContent(raw);setZones(nextZones);setZoneSettings(freshSettings);
+    if(zid)setSelectedZoneId(zid);
+    if(!svgContent)setCommonAnchor({x:x+w/2,y:y+h/2});
+    setShowReferenceStudio(false);if(part.photo&&part.side!=="guide")setWorkspaceMode("walkaround-3d");else{setWorkspaceMode("editor");setActiveMobileTab("canvas");}
+    showStatus(insertZone?`Added "${n}" zone.`:"Reference placed.", "success");
+  };
+
+  // Auto-persist session to localStorage (gracefully handles large base64 GIF quota limits)
+  useEffect(() => {
+    if (!svgContent || explicitDemo) return;
+    try {
+      const snap = buildCurrentProjectSnapshot();
+      localStorage.setItem("inthebox_v2_project", JSON.stringify(snap));
+      setLocalSave("saved");
+    } catch {
+      setLocalSave("failed");
+    }
+  }, [
+    explicitDemo,
+    projectName,
+    fileName,
+    svgContent,
+    originalSvgContent,
+    zones,
+    zoneSettings,
+    printSpec,
+    commonAnchor,
+    frameSources,
+    viewerPaths,
+    gridPose3D,
+    savedGridPoses,
+  ]);
+
+  const handleToggleZoneVisibility = (zoneId: string) => {
+    setHiddenZoneIds((prev) => ({ ...prev, [zoneId]: !prev[zoneId] }));
+  };
+
+  const handleToggleSoloZone = (zoneId: string) => {
+    setSoloZoneId((prev) => (prev === zoneId ? null : zoneId));
+  };
+
+  const handleToggleMuteZone = (zoneId: string) => {
+    setZoneSettings((prev) => {
+      const existing = prev[zoneId];
+      if (!existing) return prev;
+      return {
+        ...prev,
+        [zoneId]: { ...existing, muted: !existing.muted },
+      };
+    });
+  };
+
+  const handleUpdateZoneSettings = (updated: ZoneSettings) => {
+    setZoneSettings((prev) => ({
+      ...prev,
+      [updated.zoneId]: updated,
+    }));
+  };
+
+  const applyBoundarySvg=(svg:string)=>{setSvgContent(svg);setOriginalSvgContent(svg);};
+  const startEditorPlacement=()=>{
+    if(!svgContent||!selectedZoneId)return;
+    const g=extractAllZoneGeometriesMm(svgContent,computeSheetLayout(svgContent,printSpec))[selectedZoneId];
+    if(!g)return;
+    editorBasis.current=beginBoundaryPlacement(svgContent,selectedZoneId,g);
+    setEditorPlacement(NEUTRAL_BOUNDARY);setEditorTools("placement");setShowLayerPlacement(true);
+  };
+  useEffect(()=>{
+    if(workspaceMode==="editor"&&editorTools==="placement"&&editorBasis.current?.zoneId!==selectedZoneId)startEditorPlacement();
+  },[workspaceMode,editorTools,selectedZoneId]);
+  const editPlacement2D=(p:BoundaryPlacement)=>{
+    if(!svgContent||!editorBasis.current||editorBasis.current.zoneId!==selectedZoneId)return;
+    try{applyBoundarySvg(editNativeBoundary(svgContent,computeSheetLayout(svgContent,printSpec),editorBasis.current,p));setEditorPlacement(p);}
+    catch(e){showStatus(e instanceof Error?e.message:"Could not move that zone.","error");}
+  };
+  const importZoneGifRef=useRef<HTMLInputElement|null>(null);
+  const gifTarget=useRef<string|null>(null);
+  const openZoneGif=(id:string)=>{gifTarget.current=id;importZoneGifRef.current?.click();};
+  const handleZoneGif=async (e:React.ChangeEvent<HTMLInputElement>)=>{
+    const files=Array.from<File>(e.currentTarget.files??[]), id=gifTarget.current;
+    e.currentTarget.value="";
+    if(!files.length||!id||!zoneSettings[id])return;
+    const session=zoneImportSession.current;
+    try{
+      const decoded=await loadFilesToFrameSource(files);
+      if(session!==zoneImportSession.current)return;
+      if(decoded.kind!=="gif"&&decoded.frames.length===1){
+        const next={id,source:decoded};pngForZone.current=next;setPendingStill(next);return;
+      }
+      if(!decoded.frames.length)throw new Error("No readable frames.");
+      setFrameSources(prev=>({...prev,[decoded.id]:decoded}));
+      setZoneSettings(prev=>{
+        const zone=prev[id];if(!zone)return prev;
+        const fit=fitLiveZone(getEffectivePitchMm(zone),Math.min(zone.frameCount,decoded.frames.length),zone.windowWidth,"auto");
+        return {...prev,[id]:{...zone,...fit,sourceId:decoded.id,
+          selectedFrameIndices:sourceFrameRange(0,decoded.frames.length-1,fit.frameCount,decoded.frames.length)}};
+      });
+      showStatus(`Imported ${decoded.frames.length} source frame${decoded.frames.length===1?"":"s"}.`,"success");
+    }catch(err){showStatus(err instanceof Error?err.message:"Could not read that image or GIF.","error");}
+  };
+
+  const handleAddFrameSource = (source: FrameSource) => {
+    setFrameSources((prev) => ({
+      ...prev,
+      [source.id]: source,
+    }));
+  };
+
+  // Duplicate zone (clones SVG element + settings with slightly shifted zOrder!)
+  const handleDuplicateZone = (zoneId: string) => {
+    if (!svgContent) return;
+    const origSettings = zoneSettings[zoneId];
+    if (!origSettings) return;
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(svgContent, "image/svg+xml");
+      const targetEl = doc.querySelector(`[data-zone-id="${zoneId}"]`);
+      if (!targetEl || !targetEl.parentNode) return;
+
+      const newId = `zone-dup-${Date.now()}`;
+      const cloneEl = targetEl.cloneNode(true) as Element;
+      cloneEl.setAttribute("data-zone-id", newId);
+      cloneEl.removeAttribute("id");
+      targetEl.parentNode.appendChild(cloneEl);
+
+      const updatedSvg = new XMLSerializer().serializeToString(doc);
+      const maxZ = Math.max(0, ...(Object.values(zoneSettings) as ZoneSettings[]).map((s) => s.zOrder ?? 0));
+
+      const newZone: SVGZoneInfo = {
+        id: newId,
+        tagName: origSettings.tagName,
+        originalId: null,
+        defaultName: `${origSettings.zoneName} Copy`,
+      };
+      const newSettings: ZoneSettings = {
+        ...origSettings,
+        zoneId: newId,
+        originalId: null,
+        zoneName: `${origSettings.zoneName} Copy`,
+        zOrder: maxZ + 1,
+        frameTransform: origSettings.frameTransform ? { ...origSettings.frameTransform } : { ...DEFAULT_FRAME_TRANSFORM },
+        palette: origSettings.palette ? { ...origSettings.palette } : { ...DEFAULT_ZONE_PALETTE },
+        selectedFrameIndices: origSettings.selectedFrameIndices ? [...origSettings.selectedFrameIndices] : undefined,
+      };
+
+      setSvgContent(updatedSvg);
+      setOriginalSvgContent(updatedSvg);
+      setZones((prev) => [...prev, newZone]);
+      setZoneSettings((prev) => ({ ...prev, [newId]: newSettings }));
+      setSelectedZoneId(newId);
+      showStatus(`Duplicated "${origSettings.zoneName}" on top of overlap stack.`, "success");
+    } catch (err: any) {
+      showStatus(`Duplicate failed: ${err?.message}`, "error");
+    }
+  };
+
+  // Explicit overlap order Up / Down
+  const handleMoveZoneOrder = (zoneId: string, direction: "up" | "down") => {
+    const activeOrdered = [...zones]
+      .filter((z) => !isBackgroundCanvasRect(z, zoneSettings[z.id]))
+      .sort((a, b) => (zoneSettings[a.id]?.zOrder ?? 0) - (zoneSettings[b.id]?.zOrder ?? 0));
+
+    const idx = activeOrdered.findIndex((z) => z.id === zoneId);
+    if (idx < 0) return;
+    const swapIdx = direction === "up" ? idx + 1 : idx - 1;
+    if (swapIdx < 0 || swapIdx >= activeOrdered.length) return;
+
+    const reordered = [...activeOrdered];
+    const tmp = reordered[idx];
+    reordered[idx] = reordered[swapIdx];
+    reordered[swapIdx] = tmp;
+
+    setZoneSettings((prev) => {
+      const next = { ...prev };
+      reordered.forEach((z, newOrder) => {
+        if (next[z.id]) {
+          next[z.id] = { ...next[z.id], zOrder: newOrder };
+        }
+      });
+      return next;
+    });
+  };
+
+  // Load SVG vector template
+  const loadTemplate = (index: number) => {
+    try {
+      const template = SAMPLE_SVGS[index];
+      const result = instrumentSVG(template.content);
+      const defaults = createDefaultSettingsForZones(result.zones);
+      const vb = parseSvgViewBox(result.instrumentedSvgContent);
+
+      applyProjectData(
+        {
+          schemaVersion: CURRENT_SCHEMA_VERSION,
+          projectName: template.name,
+          fileName: `${template.name.toLowerCase().replace(/\s+/g, "-")}.svg`,
+          svgContent: result.instrumentedSvgContent,
+          originalSvgContent: template.content,
+          zones: result.zones,
+          settings: defaults,
+          updatedAt: new Date().toISOString(),
+          printSpec: { ...DEFAULT_PRINT_SPEC },
+          commonAnchor: { x: vb.minX + vb.vbWidth / 2, y: vb.minY + vb.vbHeight / 2 },
+          frameSources: {},
+          viewerPaths: DEFAULT_VIEWER_PATHS.map((p) => ({
+            ...p,
+            waypoints: p.waypoints.map((w) => ({ ...w })),
+          })),
+          gridPose3D: { ...DEFAULT_GRID_POSE_3D },
+          savedGridPoses: DEFAULT_SAVED_GRID_POSES.map((p) => ({ ...p, pose: { ...p.pose } })),
+        },
+        `Template "${template.name}" loaded!`
+      );
+    } catch (err: any) {
+      showStatus(err.message || "Error loading template", "error");
+    }
+  };
+
+  // Load built-in multi-zone workbench fixtures
+  const handleLoadFixture = (fixtureId: "motion-fossils" | "butterfly-4zone" | "external-example") => {
+    try {
+      if (fixtureId === "motion-fossils") {
+        const proj = buildMotionFossilsFixture();
+        applyProjectData(proj, "Loaded Motion Fossils (3-Zone GIF fixture with 6 poses each).");
+      } else if (fixtureId === "butterfly-4zone") {
+        const proj = buildFourZoneButterflyFixture();
+        applyProjectData(proj, "Loaded 4-Zone Monarch Butterfly with Fixed Body anchor.");
+      } else {
+        const res = validateAndMigrateProjectJson(
+          externalProjectExample,
+          "external-project-example.json"
+        );
+        if (!res.ok || !res.project) {
+          setImportErrorReport({ fileName: "external-project-example.json", errors: res.errors });
+          return;
+        }
+        applyProjectData(res.project, "Loaded v2.0 External Collaborator JSON Example!");
+      }
+    } catch (err: any) {
+      showStatus(`Failed to load fixture: ${err?.message}`, "error");
+    }
+  };
+
+  // Handle uploaded SVG file (or raster redirect to tracer)
+  const handleSvgUpload = (file: File) => {
+    if (/\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name) || file.type.startsWith("image/")) {
+      setDroppedImageFile(file);
+      setIsImageTracerOpen(true);
+      showStatus("Raster file detected. Opening vector outline tracer...", "info");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const text = e.target?.result as string;
+      try {
+        const result = instrumentSVG(text);
+        const defaults = createDefaultSettingsForZones(result.zones);
+        const vb = parseSvgViewBox(result.instrumentedSvgContent);
+        applyProjectData(
+          {
+            schemaVersion: CURRENT_SCHEMA_VERSION,
+            projectName: file.name.replace(/\.[^/.]+$/, ""),
+            fileName: file.name,
+            svgContent: result.instrumentedSvgContent,
+            originalSvgContent: text,
+            zones: result.zones,
+            settings: defaults,
+            updatedAt: new Date().toISOString(),
+            printSpec: { ...DEFAULT_PRINT_SPEC },
+            commonAnchor: { x: vb.minX + vb.vbWidth / 2, y: vb.minY + vb.vbHeight / 2 },
+            frameSources,
+            viewerPaths,
+            gridPose3D,
+            savedGridPoses,
+          },
+          `Parsed ${result.zones.length} shapes from "${file.name}"`
+        );
+      } catch (err: any) {
+        showStatus(`Parsing failed: ${err.message || "Invalid SVG file"}`, "error");
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => e.preventDefault();
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      const file = e.dataTransfer.files[0];
+      const lower = file.name.toLowerCase();
+      if (lower.endsWith(".svg")) {
+        handleSvgUpload(file);
+      } else if (lower.endsWith(".json")) {
+        loadProjectFromFile(file);
+      } else if (/\.(jpe?g|png|webp|gif|bmp)$/i.test(lower) || file.type.startsWith("image/")) {
+        setDroppedImageFile(file);
+        setIsImageTracerOpen(true);
+        showStatus("Image dropped. Opening vectorizer...", "info");
+      } else {
+        showStatus("Unsupported file. Drop an SVG, image, or v1/v2 project JSON.", "error");
+      }
+    }
+  };
+
+  // Save full v2.0 project JSON
+  const handleSaveProject = () => {
+    try {
+      const projectData = buildCurrentProjectSnapshot();
+      const jsonString = JSON.stringify(projectData, null, 2);
+      const blob = new Blob([jsonString], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      const safeProjectName = projectName.toLowerCase().replace(/[^a-z0-9]/gi, "-") || "project";
+      link.href = url;
+      link.download = `inthebox-v2-${safeProjectName}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showStatus("Exported versioned v2.0 project JSON (zones, frames, routes, grid pose)!", "success");
+    } catch (err: any) {
+      showStatus(`Save failed: ${err.message}`, "error");
+    }
+  };
+
+  const handleLoadProjectClick = () => jsonFileInputRef.current?.click();
+
+  const handleJsonFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      loadProjectFromFile(e.target.files[0]);
+      e.target.value = "";
+    }
+  };
+
+  // Validate & import v1.0 / v2.0 JSON WITHOUT replacing current open project on error!
+  const loadProjectFromFile = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const text = e.target?.result as string;
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(text);
+      } catch (syntaxErr: any) {
+        setImportErrorReport({
+          fileName: file.name,
+          errors: [`Invalid JSON syntax: ${syntaxErr?.message || "Could not parse JSON file."}`],
+        });
+        showStatus(`Import rejected for "${file.name}" — current project kept intact.`, "error");
+        return;
+      }
+
+      const validation = validateAndMigrateProjectJson(parsed, file.name);
+      if (!validation.ok || !validation.project) {
+        setImportErrorReport({
+          fileName: file.name,
+          errors: validation.errors,
+        });
+        showStatus(
+          `Validation failed (${validation.errors.length} issue${
+            validation.errors.length > 1 ? "s" : ""
+          }) — open project was NOT replaced.`,
+          "error"
+        );
+        return;
+      }
+
+      const verTag =
+        validation.migratedFromVersion === "1.0" ? " (migrated from v1.0)" : " (v2.0)";
+      applyProjectData(
+        validation.project,
+        `Loaded "${validation.project.projectName}"${verTag}!`
+      );
+    };
+    reader.readAsText(file);
+  };
+
+  const handleResetSettings = () => {
+    const defaults = createDefaultSettingsForZones(zones);
+    setZoneSettings(defaults);
+    setSoloZoneId(null);
+    showStatus("Reverted zone settings to clean baseline.", "info");
+  };
+
+  const activeZoneInfo = selectedZoneId
+    ? zones.find((z) => z.id === selectedZoneId) || null
+    : null;
+
+  const handleVectorGenerated = (tracedSvg: string, trackedFileName: string) => {
+    try {
+      const result = instrumentSVG(tracedSvg);
+      const defaults = createDefaultSettingsForZones(result.zones);
+      const vb = parseSvgViewBox(result.instrumentedSvgContent);
+      applyProjectData(
+        {
+          schemaVersion: CURRENT_SCHEMA_VERSION,
+          projectName: trackedFileName.replace(/\.[^/.]+$/, "").replace("-traced", ""),
+          fileName: trackedFileName || "traced-curves.svg",
+          svgContent: result.instrumentedSvgContent,
+          originalSvgContent: tracedSvg,
+          zones: result.zones,
+          settings: defaults,
+          updatedAt: new Date().toISOString(),
+          printSpec: { ...DEFAULT_PRINT_SPEC },
+          commonAnchor: { x: vb.minX + vb.vbWidth / 2, y: vb.minY + vb.vbHeight / 2 },
+          frameSources,
+          viewerPaths,
+          gridPose3D,
+          savedGridPoses,
+        },
+        `Traced ${result.zones.length} shapes from image!`
+      );
+      setActiveMobileTab("canvas");
+    } catch (err: any) {
+      showStatus(`Failed to parse traced curves: ${err.message}`, "error");
+    }
+  };
+
+  const handleAddTracedPath = (pathD: string, colorHex: string, colorName: string): string => {
+    try {
+      const parser = new DOMParser();
+      const activeSvg =
+        svgContent && svgContent.trim() !== ""
+          ? svgContent
+          : `<svg viewBox="0 0 400 400" width="100%" height="100%"><rect width="400" height="400" fill="transparent" /></svg>`;
+
+      const doc = parser.parseFromString(activeSvg, "image/svg+xml");
+      const svgElement = doc.querySelector("svg");
+      if (!svgElement) throw new Error("Target parent SVG element not found.");
+
+      const zoneId = `zone-color-${Date.now()}-${zones.length}`;
+      const uniqueName = `${colorName} Region #${zones.length + 1}`;
+
+      const pathEl = doc.createElementNS("http://www.w3.org/2000/svg", "path");
+      pathEl.setAttribute("d", pathD);
+      pathEl.setAttribute("fill", `${colorHex}50`);
+      pathEl.setAttribute("stroke", colorHex);
+      pathEl.setAttribute("stroke-width", "2");
+      pathEl.setAttribute("data-zone-id", zoneId);
+      pathEl.setAttribute("role", "button");
+      svgElement.appendChild(pathEl);
+
+      const updatedSvgText = new XMLSerializer().serializeToString(doc);
+      const maxZ = Math.max(-1, ...(Object.values(zoneSettings) as ZoneSettings[]).map((s) => s.zOrder ?? 0));
+
+      const newZone: SVGZoneInfo = {
+        id: zoneId,
+        tagName: "path",
+        originalId: null,
+        defaultName: uniqueName,
+      };
+      const newSetting: ZoneSettings = {
+        zoneId,
+        tagName: "path",
+        originalId: null,
+        zoneName: uniqueName,
+        frameCount: 6,
+        windowWidth: 1.0,
+        slitPitchMm: null,
+        phase: 0,
+        revealDirection: { dx: 1.0, dy: 0.0, angle: 0 },
+        sourceId: null,
+        lockToCommonAnchor: true,
+        frameTransform: { ...DEFAULT_FRAME_TRANSFORM },
+        palette: { ...DEFAULT_ZONE_PALETTE },
+        zOrder: maxZ + 1,
+        muted: false,
+        isStatic: false,
+        notes: `Color-traced ${colorHex} (${colorName})`,
+      };
+
+      setSvgContent(updatedSvgText);
+      setOriginalSvgContent(updatedSvgText);
+      setZones((prev) => [...prev, newZone]);
+      setZoneSettings((prev) => ({ ...prev, [zoneId]: newSetting }));
+      setSelectedZoneId(zoneId);
+      showStatus(`Added ${uniqueName} vector zone!`, "success");
+      return zoneId;
+    } catch (err: any) {
+      showStatus(`Color trace layer failed: ${err.message}`, "error");
+      return "";
+    }
+  };
+
+  const handleUpdateTracedPath = (zoneId: string, updatedName: string, updatedColorHex: string) => {
+    try {
+      if (!svgContent) return;
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(svgContent, "image/svg+xml");
+      const pathEl = doc.querySelector(`[data-zone-id="${zoneId}"]`);
+      if (pathEl) {
+        pathEl.setAttribute("fill", `${updatedColorHex}50`);
+        pathEl.setAttribute("stroke", updatedColorHex);
+      }
+      const updatedSvgText = new XMLSerializer().serializeToString(doc);
+      setSvgContent(updatedSvgText);
+      setOriginalSvgContent(updatedSvgText);
+      setZones((prev) => prev.map((z) => (z.id === zoneId ? { ...z, defaultName: updatedName } : z)));
+      setZoneSettings((prev) => {
+        const existing = prev[zoneId];
+        if (!existing) return prev;
+        return {
+          ...prev,
+          [zoneId]: { ...existing, zoneName: updatedName },
+        };
+      });
+    } catch (err) {
+      console.error("Failed to update traced path:", err);
+    }
+  };
+
+  const handleRemoveTracedPath = (zoneId: string) => {
+    try {
+      if (!svgContent) return;
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(svgContent, "image/svg+xml");
+      const pathEl = doc.querySelector(`[data-zone-id="${zoneId}"]`);
+      if (pathEl) pathEl.remove();
+      const updatedSvgText = new XMLSerializer().serializeToString(doc);
+      setSvgContent(updatedSvgText);
+      setOriginalSvgContent(updatedSvgText);
+      setZones((prev) => prev.filter((z) => z.id !== zoneId));
+      setZoneSettings((prev) => {
+        const copy = { ...prev };
+        delete copy[zoneId];
+        return copy;
+      });
+      setSelectedZoneId((prev) => (prev === zoneId ? null : prev));
+    } catch (err) {
+      console.error("Failed to remove traced path:", err);
+    }
+  };
+
+  // Single-zone quick mask exports wired to the unified interlaceEngine (matching physical mm!)
+  const downloadPrintPair=async()=>{
+    if(quickPrintLock.current)return;
+    if(!svgContent||!zones.length){showStatus("Load an artwork before printing.","info");return;}
+    quickPrintLock.current=true;setQuickPrintBusy(true);setIsExportPreviewOpen(true);
+    try{
+      const snapshot=buildCurrentProjectSnapshot();
+      const blob=await makePrintPackage(snapshot);
+      const url=URL.createObjectURL(blob), link=document.createElement("a");
+      link.href=url;link.download=`${snapshot.projectName.toLowerCase().replace(/[^a-z0-9]+/g,"-")||"scanimation"}-print-layers.zip`;
+      document.body.appendChild(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),15000);
+      showStatus("Matched top and bottom print files downloaded.","success");
+    }catch(e){showStatus(e instanceof Error?e.message:"Could not build the print package.","error");}
+    finally{quickPrintLock.current=false;setQuickPrintBusy(false);}
+  };
+
+  const handleExportSingleZoneMask = (mode: "standard" | "cricut") => {
+    if (!selectedZoneId || !zoneSettings[selectedZoneId]) {
+      showStatus("Select a zone first.", "error");
+      return;
+    }
+    const targetZone = zones.find((z) => z.id === selectedZoneId);
+    if (!targetZone) return;
+    try {
+      const { svg } = buildTopMaskSvgString({
+        projectName: `${projectName}-${zoneSettings[selectedZoneId].zoneName}`,
+        svgContent,
+        zones: [targetZone],
+        zoneSettings,
+        printSpec,
+        commonAnchor,
+        mode,
+        cutStyle: slicingMode === "cutting" ? "slits" : "bars",
+      });
+      const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const cleanName = zoneSettings[selectedZoneId].zoneName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      link.href = url;
+      link.download = `${projectName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${cleanName}-mask-${mode}.svg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showStatus(`Exported ${mode.toUpperCase()} top mask SVG for "${zoneSettings[selectedZoneId].zoneName}".`, "success");
+    } catch (err: any) {
+      showStatus(`Mask export failed: ${err?.message}`, "error");
+    }
+  };
+
+  const projectCards:ProjectCard[]=[
+    ...savedProjects.map(r=>({...r,active:!explicitDemo&&projectName===r.name,open:()=>openShelfProject(r)})),
+    ...DEMOS.map(d=>({...d,count:projectCounts[d.id as keyof typeof projectCounts],thumbnail:projectThumbnails[`./assets/project-thumbs/${d.id}.webp`],active:demoLink===d.id,
+      open:()=>{if(portableDemo!==d.id){setPortableDemo(d.id);}setShowDemos(false);}})),
+    {id:"butterfly-4zone",name:"4-zone butterfly",count:4,thumbnail:projectThumbnails["./assets/project-thumbs/butterfly-4zone.webp"],open:()=>{handleLoadFixture("butterfly-4zone");setShowDemos(false);}},
+    {id:"motion-fossils",name:"Motion Fossils",count:3,thumbnail:projectThumbnails["./assets/project-thumbs/motion-fossils.webp"],open:()=>{handleLoadFixture("motion-fossils");setShowDemos(false);}},
+    {id:"external-example",name:"JSON example",count:projectCounts["external-example"],thumbnail:projectThumbnails["./assets/project-thumbs/external-example.webp"],open:()=>{handleLoadFixture("external-example");setShowDemos(false);}},
+    ...SAMPLE_SVGS.map((t,i)=>({id:`template-${i}`,name:t.name,count:[6,9,4][i]??0,thumbnail:projectThumbnails[`./assets/project-thumbs/template-${i}.webp`],open:()=>{loadTemplate(i);setShowDemos(false);}})),
+  ];
+  const library=<ProjectLibrary cards={projectCards} onSave={()=>void saveActiveToLibrary()}/>;
+
+  return (
+    <div
+      onPointerDownCapture={e=>{if((e.target as HTMLElement).closest?.('input[type="range"], [data-boundary-handle]')){history.current.gesture=true;history.current.captured=false;}}}
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
+      className="flex flex-col h-dvh bg-black text-stone-300 font-mono tracking-tight antialiased select-none overflow-hidden bg-scanlines bg-grid-cyber bg-blend-soft-light"
+    >
+      {/* Status Toast */}
+      {statusMessage && (
+        <div className="fixed top-16 right-4 z-50 max-w-md shadow-2xl">
+          <div
+            className={`px-3.5 py-2.5 rounded border text-[11px] font-mono font-semibold flex items-center gap-2 ${
+              statusMessage.type === "success"
+                ? "bg-[#051a1d] text-[#00f0ff] border-[#00f0ff]/50"
+                : statusMessage.type === "error"
+                ? "bg-rose-950 text-rose-300 border-rose-500/50"
+                : "bg-[#0d1424] text-sky-300 border-sky-500/40"
+            }`}
+          >
+            <span>{statusMessage.text}</span>
+          </div>
+        </div>
+      )}
+
+      {/* Main Workspace Header */}
+      <header data-workbench-header className="border-b border-[#262626] bg-black px-3 md:px-5 py-1.5 grid grid-cols-[auto_1fr] sm:flex sm:h-14 items-center justify-between gap-1.5 sm:gap-2 shrink-0 z-30">
+        <div className="col-span-2 flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <CruciformIcon className="w-5 h-5 flex-shrink-0" glow />
+            <h1 className="hidden lg:inline text-xs font-bold tracking-widest text-[#00f0ff] font-mono">
+              [INTHE] BOX
+            </h1>
+          </div>
+
+          <input
+            id="project-name-input"
+            aria-label="Artwork name"
+            type="text"
+            value={projectName}
+            onChange={(e) => setProjectName(e.target.value)}
+            className="bg-transparent border-b border-transparent hover:border-[#262626] focus:border-[#00f0ff]/50 text-[11px] font-mono font-bold text-[#00f0ff] focus:outline-none px-1 min-w-0 w-full sm:w-36 lg:w-44 truncate uppercase tracking-wider"
+            placeholder="Artwork Name"
+          />
+          <div role="group" aria-label="Edit history" className="ml-auto flex shrink-0 items-center gap-1">
+            <button type="button" title="Undo (Ctrl or ⌘ Z)" aria-label="Undo" disabled={!historyAvailable.undo} onClick={()=>stepHistory()} className="grid min-h-7 min-w-8 place-items-center rounded border border-slate-700 text-cyan-100 disabled:opacity-35"><Undo2 size={15}/></button>
+            <button type="button" title="Redo (Ctrl or ⌘ Shift Z)" aria-label="Redo" disabled={!historyAvailable.redo} onClick={()=>stepHistory(true)} className="grid min-h-7 min-w-8 place-items-center rounded border border-slate-700 text-cyan-100 disabled:opacity-35"><Redo2 size={15}/></button>
+          </div>
+        </div>
+
+        {/* Center Workbench Mode Switcher: Editor | Viewer Path | 3D Walkaround */}
+        <div className="flex items-center bg-[#0d0d0d] border border-[#262626] rounded p-0.5 gap-0.5 shrink-0">
+          <button
+            aria-label="Editor"
+            title="Editor"
+            aria-pressed={workspaceMode === "editor"}
+            onClick={() => setWorkspaceMode("editor")}
+            className={`px-2.5 py-1.5 rounded text-[10px] font-mono font-black uppercase flex items-center gap-1.5 cursor-pointer transition-colors ${
+              workspaceMode === "editor"
+                ? "bg-[#00f0ff] text-black"
+                : "text-stone-400 hover:text-white"
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">EDITOR</span>
+          </button>
+          <button
+            aria-label="Navigation"
+            title="Navigation · Viewer paths"
+            aria-pressed={workspaceMode === "viewer-path"}
+            onClick={() => setWorkspaceMode("viewer-path")}
+            className={`px-2.5 py-1.5 rounded text-[10px] font-mono font-black uppercase flex items-center gap-1.5 cursor-pointer transition-colors ${
+              workspaceMode === "viewer-path"
+                ? "bg-[#00f0ff] text-black"
+                : "text-stone-400 hover:text-white"
+            }`}
+          >
+            <Compass className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">NAVIGATION</span>
+          </button>
+          <button
+            aria-label="3D Walkaround"
+            title="3D Walkaround"
+            aria-pressed={workspaceMode === "walkaround-3d"}
+            onClick={() => setWorkspaceMode("walkaround-3d")}
+            className={`px-2.5 py-1.5 rounded text-[10px] font-mono font-black uppercase flex items-center gap-1.5 cursor-pointer transition-colors ${
+              workspaceMode === "walkaround-3d"
+                ? "bg-[#ff007f] text-white"
+                : "text-stone-400 hover:text-white"
+            }`}
+          >
+            <Box className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">3D WALKAROUND</span>
+          </button>
+        </div>
+
+        {/* Right Actions: Guide, Load JSON, Save JSON, Print Export */}
+        <div className="justify-self-end flex items-center gap-1.5 shrink-0">
+          <button title="Freeform & Reference" aria-label="Freeform & Reference" onClick={()=>setShowReferenceStudio(true)} className="rounded border border-cyan-800 bg-[#101722] px-2 py-1.5 text-cyan-200">
+            <span aria-hidden="true">✎</span><span className="hidden xl:inline"> Freeform</span>
+          </button>
+          <button
+            onClick={() => setShowDemos(true)}
+            title="Open project library" aria-label="Open project library"
+            className="p-1.5 px-2 rounded border border-[#262626] bg-[#121212] text-stone-300 hover:text-white"
+          ><Images className="w-3.5 h-3.5" /></button>
+          <button
+            onClick={() => setShowWelcome(true)}
+            className="p-1.5 px-2 rounded bg-[#121212] hover:bg-[#1a1a1a] border border-[#262626] text-stone-300 text-[10px] flex items-center gap-1 font-bold font-mono cursor-pointer"
+            title="Workbench Guide"
+          >
+            <HelpCircle className="w-3.5 h-3.5 text-[#00f0ff]" />
+          </button>
+
+          <button
+            onClick={handleResetSettings}
+            className="hidden xl:flex p-1.5 px-2 rounded bg-[#121212] hover:bg-[#1a1a1a] border border-[#262626] text-stone-300 text-[10px] items-center gap-1 font-bold font-mono cursor-pointer"
+            title="Reset zone settings"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+
+          <input
+            ref={jsonFileInputRef}
+            type="file"
+            accept=".json"
+            onChange={handleJsonFileChange}
+            className="hidden"
+            id="project-json-uploader"
+          />
+          <button
+            onClick={handleLoadProjectClick}
+            className="p-1.5 px-2.5 rounded bg-[#121212] hover:bg-[#1a1a1a] border border-[#262626] text-stone-300 hover:text-white flex items-center gap-1 text-[10px] font-bold font-mono cursor-pointer"
+            title="Load v1.0 or v2.0 project JSON"
+          >
+            <Upload className="w-3.5 h-3.5 text-[#00f0ff]" />
+            <span className="hidden md:inline">LOAD JSON</span>
+          </button>
+
+          <button
+            onClick={handleSaveProject}
+            className="p-1.5 px-2.5 rounded bg-[#121212] hover:bg-[#1a1a1a] border border-[#00f0ff]/25 text-[#00f0ff] flex items-center gap-1 text-[10px] font-bold font-mono cursor-pointer"
+            title="Save v2.0 project JSON"
+          >
+            <Download className="w-3.5 h-3.5 text-[#00f0ff]" />
+            <span className="hidden md:inline">SAVE JSON</span>
+          </button>
+
+          <button
+            onClick={()=>void downloadPrintPair()} disabled={quickPrintBusy}
+            className="p-1.5 px-3 rounded bg-[#00f0ff] hover:bg-[#00c8d6] text-black font-black flex items-center gap-1.5 text-[10px] font-mono cursor-pointer shadow-md"
+            title="Make and download matched print files" aria-label="PRINT EXPORT"
+          >
+            <Eye className="w-3.5 h-3.5 text-black" />
+            <span className="hidden sm:inline">PRINT EXPORT</span>
+          </button>
+        </div>
+      </header>
+
+      {showReferenceStudio && <ReferenceStudio aspect={(()=>{
+        const vb=svgContent?.match(/viewBox=["']([^"']+)/)?.[1].split(/[\s,]+/).map(Number);
+        return vb&&vb[2]>0&&vb[3]>0?vb[2]/vb[3]:printSpec.widthMm/printSpec.heightMm;
+      })()}
+        selected={selectedZoneId?zoneSettings[selectedZoneId]?.zoneName:undefined}
+        onAngle={a=>{if(selectedZoneId)giveAngle(selectedZoneId,a);}}
+        onClose={()=>setShowReferenceStudio(false)} onApply={addReference} />}
+      {/* Mobile Subtask Tabs (Editor mode only) */}
+      {workspaceMode === "editor" && (
+        <div className="flex md:hidden bg-[#0c0c0c] border-b border-[#262626] shrink-0 z-20">
+          {(["layers", "canvas", "properties"] as const).map((tab) => (
+            <button
+              key={tab}
+              onClick={() => {setActiveMobileTab(tab);if(tab!=="layers"&&editorTools==="placement"){setEditorTools("composer");setShowLayerPlacement(false);}}}
+              className={`flex-1 py-2.5 text-center text-[10px] font-mono font-bold uppercase tracking-widest border-b-2 ${
+                activeMobileTab === tab
+                  ? "border-[#00f0ff] text-[#00f0ff] bg-[#00f0ff]/5"
+                  : "border-transparent text-stone-400"
+              }`}
+            >
+              {tab === "layers" ? `ZONES (${zones.length})` : tab === "canvas" ? "CANVAS" : "COMPOSER"}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <input ref={importZoneGifRef} type="file" multiple accept="image/gif,image/png,image/jpeg,image/webp,.gif" className="hidden" onChange={handleZoneGif} aria-label="Upload image or GIF for active zone"/>
+      {/* Main Content Area Switched by Workspace Mode */}
+      {workspaceMode === "editor" && (
+        <main className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0 relative z-10">
+          <div className={`${activeMobileTab === "layers" ? "flex" : "hidden md:flex"} flex-col min-h-0 max-md:h-[45%] max-md:overflow-auto shrink-0 w-full md:h-full md:w-80`}>
+            {showLayerPlacement&&selectedZoneId&&zoneSettings[selectedZoneId]&&<div className="min-h-0 overflow-auto p-1.5 md:hidden">
+              <button type="button" className="rounded border border-slate-700 p-1.5 text-xs text-cyan-200" onClick={()=>{setShowLayerPlacement(false);setEditorTools("composer")}}>← Back to layers</button>
+              <ZonePlacementControls key={selectedZoneId} placement={editorPlacement} onPlace={editPlacement2D} s={zoneSettings[selectedZoneId]} onSettings={handleUpdateZoneSettings} clipped={false}/>
+            </div>}
+            <div className={`min-h-0 flex-1 ${showLayerPlacement&&selectedZoneId?"hidden md:block":""}`}>
+            <ZoneListSidebar
+              zones={zones}
+              selectedZoneId={selectedZoneId}
+              onSelectZone={setSelectedZoneId}
+              zoneSettings={zoneSettings}
+              onUploadSvg={handleSvgUpload}
+              library={library}
+              onReshape={selectedZoneId?startEditorPlacement:undefined}
+              onOpenImageTracer={() => {
+                setDroppedImageFile(null);
+                setIsImageTracerOpen(true);
+              }}
+              onOpenColorTracer={() => {
+                setZones([]);
+                setZoneSettings({});
+                setSelectedZoneId(null);
+                setSvgContent(`<svg viewBox="0 0 400 400" width="100%" height="100%"><rect width="400" height="400" fill="transparent" /></svg>`);
+                setOriginalSvgContent(`<svg viewBox="0 0 400 400" width="100%" height="100%"><rect width="400" height="400" fill="transparent" /></svg>`);
+                setFileName("color-trace-workbook.svg");
+                setIsColorTracerOpen(true);
+              }}
+              hiddenZoneIds={hiddenZoneIds}
+              onToggleZoneVisibility={handleToggleZoneVisibility}
+              soloZoneId={soloZoneId}
+              onToggleSoloZone={handleToggleSoloZone}
+              onToggleMuteZone={handleToggleMuteZone}
+              onDuplicateZone={handleDuplicateZone}
+              onMoveZoneOrder={handleMoveZoneOrder}
+              conflicts={maskConflicts}
+            />
+            </div>
+          </div>
+
+          <div className={`flex min-h-0 flex-1 flex-col p-1 md:p-3 bg-[#05080f] overflow-hidden max-md:order-3`}>
+            <SvgCanvas
+              svgContent={svgContent}
+              zones={zones}
+              selectedZoneId={selectedZoneId}
+              onSelectZone={(zoneId) => {
+                setSelectedZoneId(zoneId);
+                if (window.innerWidth < 768 && zoneId && activeMobileTab!=="layers") setActiveMobileTab("properties");
+              }}
+              zoneSettings={zoneSettings}
+              isSlicingPreviewActive={isSlicingPreviewActive}
+              slicingPhase={slicingPhase}
+              slicingScale={slicingScale}
+              slicingMode={slicingMode}
+              hiddenZoneIds={hiddenZoneIds}
+              soloZoneId={soloZoneId}
+              commonAnchor={commonAnchor}
+              boundaryHandles={editorTools==="placement"&&svgContent?{value:editorPlacement,mmPerSvg:computeSheetLayout(svgContent,printSpec).scaleSvgToMm,apply:editPlacement2D}:undefined}
+            />
+          </div>
+
+          <div className={`${activeMobileTab === "properties" ? "flex" : "hidden md:flex"} h-full min-h-0 flex-col shrink-0 w-full max-md:h-[42%] md:w-80 lg:w-[350px]`}>
+            {selectedZoneId&&zoneSettings[selectedZoneId]&&<div role="group" aria-label="2D zone editor tools" className="flex gap-1.5 border-b border-slate-700 bg-[#10151d] p-2">
+              {(["composer","optics","placement"] as const).map((mode,i)=><button key={mode} type="button" aria-pressed={editorTools===mode}
+                className={`min-h-8 rounded border border-slate-700 px-2 text-xs text-white aria-pressed:border-cyan-300 ${mode==="placement"?"max-md:hidden":""}`} onClick={()=>mode==="placement"?startEditorPlacement():setEditorTools(mode)}>
+                {["Composer","Optics & source","Edit boundary"][i]}</button>)}
+            </div>}
+            {selectedZoneId&&zoneSettings[selectedZoneId]&&editorTools!=="composer"?<div className="min-h-0 flex-1 overflow-auto bg-[#10151d] p-2">
+              {editorTools==="optics"?<LiveZoneControls settings={zoneSettings[selectedZoneId]} sources={frameSources} onChange={handleUpdateZoneSettings} onImportGif={()=>openZoneGif(selectedZoneId)}/>
+                :<ZonePlacementControls key={selectedZoneId} placement={editorPlacement} onPlace={editPlacement2D} s={zoneSettings[selectedZoneId]} onSettings={handleUpdateZoneSettings} clipped={false}/>}
+            </div>:<ZonePropertiesPanel
+              selectedZoneSettings={selectedZoneId ? zoneSettings[selectedZoneId] : null}
+              onUpdateSettings={handleUpdateZoneSettings}
+              onResetToDefaultName={() => {
+                if (activeZoneInfo && selectedZoneId) {
+                  handleUpdateZoneSettings({
+                    ...zoneSettings[selectedZoneId],
+                    zoneName: activeZoneInfo.defaultName,
+                  });
+                }
+              }}
+              originalDefaultName={activeZoneInfo ? activeZoneInfo.defaultName : null}
+              frameSources={frameSources}
+              onAddFrameSource={handleAddFrameSource}
+              commonAnchor={commonAnchor}
+              onUpdateCommonAnchor={setCommonAnchor}
+              conflicts={maskConflicts}
+              showStatus={showStatus}
+              isSlicingPreviewActive={isSlicingPreviewActive}
+              setIsSlicingPreviewActive={setIsSlicingPreviewActive}
+              slicingPhase={slicingPhase}
+              setSlicingPhase={setSlicingPhase}
+              slicingScale={slicingScale}
+              setSlicingScale={setSlicingScale}
+              slicingMode={slicingMode}
+              setSlicingMode={setSlicingMode}
+              onExportSlices={() => handleExportSingleZoneMask("standard")}
+              onExportCricutSlices={() => handleExportSingleZoneMask("cricut")}
+            />}
+          </div>
+        </main>
+      )}
+
+      {workspaceMode === "viewer-path" && (
+        <ViewerPathPreview
+          svgContent={svgContent}
+          zones={zones}
+          zoneSettings={zoneSettings}
+          frameSources={frameSources}
+          printSpec={printSpec}
+          onUpdatePrintSpec={setPrintSpec}
+          commonAnchor={commonAnchor}
+          viewerPaths={viewerPaths}
+          onUpdateViewerPaths={setViewerPaths}
+          activePathId={activePathId}
+          onSelectActivePathId={setActivePathId}
+          soloZoneId={soloZoneId}
+          onToggleSoloZone={handleToggleSoloZone}
+          hiddenZoneIds={hiddenZoneIds}
+          showStatus={showStatus}
+        />
+      )}
+
+      {workspaceMode === "walkaround-3d" && (
+        <Walkaround3D
+          selectedZoneId={selectedZoneId} onSelectZone={setSelectedZoneId} onUpdateZone={handleUpdateZoneSettings} onImportZoneGif={openZoneGif}
+          onOpenNavigation={()=>setWorkspaceMode("viewer-path")}
+          onOpenLayerBoundary={()=>{setWorkspaceMode("editor");setActiveMobileTab("layers");startEditorPlacement();}}
+          startInViewerPath={usesFrame || isFishDemo || isWaveformDemo || isOuterShoals || isDirectionLab || isPaintedMask}
+          onCalibrateLaptopGap={usesFrame ? (gap)=>{setPrintSpec({...printSpec,plateGapMm:gap}); setGridPose3D({...DEFAULT_GRID_POSE_3D,gapMm:gap});} : undefined}
+          labBottom={isDirectionLab ? labBottom : undefined}
+          onLabBottom={isDirectionLab ? (i) => {
+            setFrameSources(makeLabSources(i)); setLabBottom(i); setProjectName(`Direction Lab - ${LAB_VARIANTS[i]}`);
+          } : undefined}
+          outerShoals={isOuterShoals}
+          waveformDemo={isWaveformDemo}
+          svgContent={svgContent}
+          zones={zones}
+          zoneSettings={zoneSettings}
+          frameSources={frameSources}
+          printSpec={printSpec}
+          commonAnchor={commonAnchor}
+          viewerPaths={viewerPaths}
+          activePathId={activePathId}
+          onSelectActivePathId={setActivePathId}
+          gridPose3D={gridPose3D}
+          onUpdateGridPose3D={setGridPose3D}
+          savedGridPoses={savedGridPoses}
+          onUpdateSavedGridPoses={setSavedGridPoses}
+          soloZoneId={soloZoneId}
+          hiddenZoneIds={hiddenZoneIds}
+          showStatus={showStatus}
+        />
+      )}
+
+      {showDemos && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" onClick={() => setShowDemos(false)}>
+          <section role="dialog" aria-modal="true" aria-labelledby="demo-library-title"
+            onClick={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key === "Escape") setShowDemos(false); }}
+            className="w-full max-w-lg rounded-lg border border-stone-700 bg-[#11151d] p-4 shadow-xl">
+            <div className="flex justify-between items-center">
+              <h2 id="demo-library-title" className="font-bold text-white">Project library</h2>
+              <button autoFocus className="p-2 text-stone-300" aria-label="Close project library" onClick={() => setShowDemos(false)}><X size={16} /></button>
+            </div>
+            {library}
+            <p className="mt-2 text-xs text-stone-400">Saved projects stay in this browser. Save JSON makes a portable copy.</p>
+          </section>
+        </div>
+      )}
+
+      {explicitDemo ? (
+        <div className="fixed bottom-1 left-2 z-40 pointer-events-none rounded bg-black/80 px-1.5 text-[9px] text-stone-300" role="status">Demo · no autosave</div>
+      ) : localSave === "failed" ? (
+        <button onClick={handleSaveProject} role="status"
+          className="fixed bottom-1 left-2 z-40 rounded bg-amber-950 px-2 py-1 text-[10px] text-amber-100">
+          Not saved on device · Download backup
+        </button>
+      ) : localSave === "saved" && (
+        <div className="fixed bottom-1 left-2 z-40 pointer-events-none rounded bg-black/80 px-1.5 text-[9px] text-stone-400" role="status">Saved on this device</div>
+      )}
+
+      {/* Existing Vector / Color Tracer Modals */}
+      <ImageTracerModal
+        isOpen={isImageTracerOpen}
+        onClose={() => {
+          setIsImageTracerOpen(false);
+          setDroppedImageFile(null);
+        }}
+        onVectorGenerated={handleVectorGenerated}
+        showStatus={showStatus}
+        initialImageFile={droppedImageFile}
+      />
+
+      <ColorPickerTracerModal
+        isOpen={isColorTracerOpen}
+        onClose={() => setIsColorTracerOpen(false)}
+        onAddTracedPath={handleAddTracedPath}
+        onUpdateTracedPath={handleUpdateTracedPath}
+        onRemoveTracedPath={handleRemoveTracedPath}
+        showStatus={showStatus}
+      />
+
+      {pendingStill&&<div className="fixed inset-0 z-[100] grid place-items-center bg-black/80 p-3">
+        <section role="dialog" aria-modal="true" aria-label="Still image treatment" className="grid w-full max-w-sm gap-3 rounded-lg border border-slate-600 bg-[#121925] p-4 text-sm text-white">
+          <header className="flex justify-between"><strong>How should this still reveal?</strong><button type="button" onClick={()=>{pngForZone.current=null;setPendingStill(null)}} aria-label="Cancel still import">×</button></header>
+          <img src={pendingStill.source.frames[0]} alt="Imported still preview" className="mx-auto max-h-28 object-contain"/>
+          <button type="button" disabled={stillBusy} onClick={()=>void applyStillTreatment("hold")} className="rounded border border-cyan-800 p-2 text-left">Keep {zoneSettings[pendingStill.id]?.frameCount??0} frames · same still in every slot</button>
+          <div className="flex items-center gap-2"><button type="button" disabled={stillBusy} onClick={()=>void applyStillTreatment("solid")} className="grow rounded border border-slate-600 p-2 text-left">2 frames · still ↔ solid</button><input type="color" aria-label="Solid frame color" className="h-9 w-10" value={stillColor} onChange={e=>setStillColor(e.target.value)}/></div>
+          <button type="button" disabled={stillBusy} onClick={()=>void applyStillTreatment("invert")} className="rounded border border-slate-600 p-2 text-left">2 frames · still ↔ inverted colors</button>
+        </section>
+      </div>}
+      {/* Print Export Modal */}
+      <ExportPreviewModal
+        isOpen={isExportPreviewOpen}
+        quickPrintBusy={quickPrintBusy}
+        onDownloadPrintPair={downloadPrintPair}
+        onClose={() => setIsExportPreviewOpen(false)}
+        svgContent={svgContent}
+        zones={zones}
+        zoneSettings={zoneSettings}
+        frameSources={frameSources}
+        printSpec={printSpec}
+        onUpdatePrintSpec={setPrintSpec}
+        commonAnchor={commonAnchor}
+        projectName={projectName}
+        conflicts={maskConflicts}
+        showStatus={showStatus}
+      />
+
+      {/* Project JSON Validation Error Modal (Non-destructive — never replaces open project!) */}
+      {importErrorReport && (
+        <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+          <div className="bg-[#0c0c0c] border border-rose-500/50 rounded-lg max-w-lg w-full overflow-hidden shadow-2xl">
+            <div className="p-4 bg-rose-950/50 border-b border-rose-500/30 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-rose-300 font-mono text-xs font-bold uppercase">
+                <AlertTriangle className="w-4 h-4 text-rose-400" />
+                <span>PROJECT JSON IMPORT REJECTED</span>
+              </div>
+              <button
+                onClick={() => setImportErrorReport(null)}
+                className="text-stone-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 flex flex-col gap-3 font-mono text-[10.5px]">
+              <p className="text-stone-300">
+                File <strong className="text-white">{importErrorReport.fileName}</strong> failed v1/v2 schema validation. Your open project{" "}
+                <strong className="text-[#00f0ff]">"{projectName}"</strong> was preserved untouched.
+              </p>
+              <div className="bg-black border border-rose-900/50 rounded p-3 max-h-48 overflow-y-auto flex flex-col gap-1.5 text-rose-300">
+                {importErrorReport.errors.map((err, i) => (
+                  <div key={i}>• {err}</div>
+                ))}
+              </div>
+              <div className="flex justify-end">
+                <button
+                  onClick={() => setImportErrorReport(null)}
+                  className="px-4 py-1.5 rounded bg-rose-600 hover:bg-rose-500 text-white font-bold text-[10px] uppercase cursor-pointer"
+                >
+                  DISMISS
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Workbench Guide Modal */}
+      {showWelcome && (
+        <div className="fixed inset-0 bg-black/90 flex items-center justify-center p-4 z-50">
+          <div className="bg-[#0c0c0c] border border-[#262626] w-full max-w-lg overflow-hidden shadow-2xl">
+            <div className="p-5 bg-black border-b border-[#262626]">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="p-1 px-2 bg-black border border-[#262626] text-[#00f0ff] font-black text-[10px] font-mono tracking-widest">
+                  [INTHE]
+                </span>
+                <span className="text-stone-500 font-mono tracking-widest text-[9px] uppercase font-bold">
+                  WORKBENCH V2.0 // PRINTABLE OPTICAL ART
+                </span>
+              </div>
+              <h2 className="text-sm font-bold font-mono tracking-widest text-stone-100 uppercase">
+                MULTI-ZONE SCANIMATION WORKBENCH
+              </h2>
+              <p className="text-stone-400 text-[10px] font-mono mt-1.5 leading-relaxed">
+                Compose multi-directional optical zones where horizontal, vertical, and diagonal walks reveal distinct movements, palettes, and moods.
+              </p>
+            </div>
+            <div className="p-5 flex flex-col gap-3 max-h-[55vh] overflow-y-auto bg-[#0a0a0a] text-[10px] font-mono text-stone-400">
+              <div>
+                <strong className="text-[#00f0ff] uppercase block">1. EDITOR &amp; CONTACT SHEET</strong>
+                Assign GIFs or PNG pose sets to any zone, lock parts to a Common Anchor, tune reveal axis/pitch/phase/palette, and manage overlap order &amp; physical mask conflicts.
+              </div>
+              <div>
+                <strong className="text-[#00f0ff] uppercase block">2. VIEWER PATH PREVIEW</strong>
+                Drag a live viewing point or draw, save, scrub, and replay routes with true slit-parallax ray geometry (holding still holds the image; reversing retraces in reverse) plus pose/leakage debug overlay.
+              </div>
+              <div>
+                <strong className="text-[#ff007f] uppercase block">3. 3D WALKAROUND &amp; A/B COMPARE</strong>
+                Orbit and replay Viewer Paths in 3D, switch to Adjust Grid to move/tilt/twist only the top plate (with collision clamping and side-view corner gap readouts), and compare 8 mm vs 16 mm side by side.
+              </div>
+              <div>
+                <strong className="text-emerald-400 uppercase block">4. ALIGNED PRINT EXPORTS</strong>
+                Export Interlaced Bottom-Art SVG (with embedded frames), Bottom-Art-Only Print PNG, and Cut-Ready Top Slit Mask SVG with matching physical millimeter scale, origin, and registration marks.
+              </div>
+            </div>
+            <div className="p-4 bg-black border-t border-[#262626] flex justify-end">
+              <button
+                onClick={() => setShowWelcome(false)}
+                className="p-2 px-5 bg-[#00f0ff] hover:bg-[#00c8d6] text-black font-black text-[10px] font-mono tracking-widest uppercase flex items-center gap-1.5 cursor-pointer rounded"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>ENTER WORKBENCH</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

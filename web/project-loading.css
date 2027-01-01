@@ -1,0 +1,8 @@
+#editor-project-loading[hidden]{display:none!important}
+#editor-project-loading{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#000;color:#eef3f5;font-family:system-ui;text-align:center;padding:24px}
+#editor-project-loading>div{max-width:360px}
+.loading-mark{display:block;width:clamp(138px,45vw,224px);height:auto;aspect-ratio:1;object-fit:contain;margin:0 auto;background:#000}
+#editor-project-loading h2{font-size:22px;font-weight:650;margin:12px 0 8px}
+#editor-project-loading p{color:#aab5c0;line-height:1.5;overflow-wrap:anywhere}
+#editor-project-loading a{display:inline-block;margin:22px 5px 0;padding:10px 14px;border:1px solid #53616a;color:#c4f2ee;border-radius:7px;text-decoration:none}
+#editor-project-loading[data-error=false] .retry{display:none}

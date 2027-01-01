@@ -1,0 +1,164 @@
+[
+  {
+    "zone": "Aurelia Seed 1",
+    "frames": 4,
+    "pitchMm": 2.415,
+    "openingMm": 0.47,
+    "revealAngle": 13.0,
+    "role": "orbit",
+    "periodApproxMm": 28.0
+  },
+  {
+    "zone": "Aurelia Seed 2",
+    "frames": 3,
+    "pitchMm": 1.793,
+    "openingMm": 0.49,
+    "revealAngle": 88.0,
+    "role": "orbit",
+    "periodApproxMm": 20.8
+  },
+  {
+    "zone": "Aurelia \u2022 living membrane",
+    "frames": 6,
+    "pitchMm": 5.7,
+    "openingMm": 0.72,
+    "revealAngle": 24.0,
+    "role": "pulse",
+    "periodApproxMm": 66.1
+  },
+  {
+    "zone": "Aurelia \u2022 nucleus",
+    "frames": 5,
+    "pitchMm": 5.0,
+    "openingMm": 0.76,
+    "revealAngle": 71.0,
+    "role": "pulse",
+    "periodApproxMm": 58.0
+  },
+  {
+    "zone": "Vesper Seed 1",
+    "frames": 4,
+    "pitchMm": 1.726,
+    "openingMm": 0.354,
+    "revealAngle": 125.0,
+    "role": "orbit",
+    "periodApproxMm": 20.0
+  },
+  {
+    "zone": "Vesper Seed 2",
+    "frames": 3,
+    "pitchMm": 2.16,
+    "openingMm": 0.591,
+    "revealAngle": 67.0,
+    "role": "flash",
+    "periodApproxMm": 25.1
+  },
+  {
+    "zone": "Vesper \u2022 living membrane",
+    "frames": 5,
+    "pitchMm": 5.2,
+    "openingMm": 0.79,
+    "revealAngle": 114.0,
+    "role": "flow",
+    "periodApproxMm": 60.3
+  },
+  {
+    "zone": "Vesper \u2022 nucleus",
+    "frames": 4,
+    "pitchMm": 4.5,
+    "openingMm": 0.85,
+    "revealAngle": 161.0,
+    "role": "pulse",
+    "periodApproxMm": 52.2
+  },
+  {
+    "zone": "Nereid Seed 1",
+    "frames": 4,
+    "pitchMm": 2.063,
+    "openingMm": 0.423,
+    "revealAngle": 192.0,
+    "role": "orbit",
+    "periodApproxMm": 23.9
+  },
+  {
+    "zone": "Nereid Seed 2",
+    "frames": 2,
+    "pitchMm": 1.464,
+    "openingMm": 0.53,
+    "revealAngle": 295.0,
+    "role": "flash",
+    "periodApproxMm": 17.0
+  },
+  {
+    "zone": "Nereid \u2022 living membrane",
+    "frames": 5,
+    "pitchMm": 5.0,
+    "openingMm": 0.76,
+    "revealAngle": 72.0,
+    "role": "flow",
+    "periodApproxMm": 58.0
+  },
+  {
+    "zone": "Nereid \u2022 nucleus",
+    "frames": 4,
+    "pitchMm": 4.3,
+    "openingMm": 0.82,
+    "revealAngle": 119.0,
+    "role": "pulse",
+    "periodApproxMm": 49.9
+  },
+  {
+    "zone": "Drift 01",
+    "frames": 4,
+    "pitchMm": 2.587,
+    "openingMm": 0.53,
+    "revealAngle": 154.0,
+    "role": "pulse",
+    "periodApproxMm": 30.0
+  },
+  {
+    "zone": "Drift 02",
+    "frames": 5,
+    "pitchMm": 3.285,
+    "openingMm": 0.539,
+    "revealAngle": 248.0,
+    "role": "orbit",
+    "periodApproxMm": 38.1
+  },
+  {
+    "zone": "Drift 03",
+    "frames": 3,
+    "pitchMm": 1.906,
+    "openingMm": 0.521,
+    "revealAngle": 28.0,
+    "role": "orbit",
+    "periodApproxMm": 22.1
+  },
+  {
+    "zone": "Drift 04",
+    "frames": 2,
+    "pitchMm": 1.931,
+    "openingMm": 0.58,
+    "revealAngle": 330.0,
+    "role": "flash",
+    "periodApproxMm": 22.4
+  },
+  {
+    "zone": "Drift 05",
+    "frames": 4,
+    "pitchMm": 3.306,
+    "openingMm": 0.65,
+    "revealAngle": 19.0,
+    "role": "orbit",
+    "periodApproxMm": 38.3
+  },
+  {
+    "zone": "Drift 06",
+    "frames": 4,
+    "pitchMm": 2.13,
+    "openingMm": 0.437,
+    "revealAngle": 105.0,
+    "role": "orbit",
+    "periodApproxMm": 24.7
+  }
+]

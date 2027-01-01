@@ -1,0 +1,83 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>All Walks of Life · Out The Box Artist</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#05080e;color:#e4eeff;font:15px system-ui}main{margin:auto;max-width:1020px;padding:20px;display:grid;grid-template-columns:1fr 310px;gap:28px;align-items:center;min-height:100svh}canvas{display:block;max-height:92svh;width:100%;aspect-ratio:4/5;object-fit:contain;cursor:zoom-in;touch-action:none}h1{font-size:clamp(24px,3vw,40px);line-height:1.08;letter-spacing:-.05em;margin:10px 0 16px}small,output{color:#79eaf7;font:13px monospace;letter-spacing:1px}button,select,a{font:inherit;color:inherit;background:#101925;border:1px solid #324358;border-radius:7px;padding:11px 12px;cursor:pointer;text-decoration:none;text-align:center}a{display:block;margin-top:12px}a:first-of-type{color:#071015;background:#69e3ef;font-weight:700}button[aria-pressed=true]{color:#ff89be;border-color:#db6ca0}nav,label{display:flex;gap:6px;align-items:center;margin:12px 0}button,input{flex:1;min-width:0}input{accent-color:#ff7cb8}select{width:100%}p{color:#b7c1d3;line-height:1.45}#pic{display:grid;place-items:center;position:relative}#msg{position:absolute;background:#08101d;padding:12px}
+@media(max-width:720px){main{display:flex;flex-direction:column;gap:12px;padding:10px}#pic,aside{width:100%;max-width:450px}canvas{max-height:62svh;width:auto;max-width:100%}h1{font-size:24px;margin:4px 0 10px}small{display:none}p{margin:8px 0}nav{margin:6px 0}}
+</style>
+<main><div id=pic><canvas width=1229 height=1536 aria-label="Animated windows. Tap a window to inspect it."></canvas><span id=msg>Loading the tower…</span></div>
+<aside><small>OUT THE BOX ARTIST</small><h1>All Walks of Life</h1>
+<select aria-label="Window"><option value="-1">Whole tower · 8 × 10 in</option></select>
+<nav><button id=run>Pause</button><button id=drag aria-pressed=false>Swipe</button><button id=step>Step</button></nav>
+<output>102 poses</output>
+<label>Mask opacity <input type=range min=0 max=100 value=100></label>
+<label>LED <input type="range" id="led" min="0" max="600" value="500" step="25" aria-label="LED panel brightness"><span id="nit">≈ 500 cd/m²</span></label>
+<details><summary>Light reference</summary><p>Based on the dimmable Kaiser Slimlite Plano 2454. This estimate assumes 45% transmission through white film and a 100 cd/m² reference white. Ink, diffuser and display affect the result. Set mask opacity to 100% to judge light loss.</p></details>
+<label>Gap test <select id="gap" style="width:auto;flex:1" aria-label="Simulated layer gap at 30 inches"><option value="0">Linked swipe</option><option value="12.7">½ in</option><option value="19.05">¾ in · project</option><option value="25.4">1 in</option></select></label>
+<p id="help">Tap a window to zoom. Swipe to move all windows together, or pick a gap to test the slat directions at 30 inches. The test only changes this preview.</p>
+<a href="./all-walks.html?v=78">Open in the Engine</a><a href="./all-walks-gifs.zip?v=78" download>Download 16 GIFs</a><a href="./all-walks-project.json?v=78" download>Save project JSON</a><small style="display:block;margin-top:14px;font:12px system-ui;color:#96a8b5">Blink footage by Kindel Media · Pexels 7298096</small></aside></main>
+<script type=module>
+const q=s=>document.querySelector(s),c=q('canvas'),g=c.getContext('2d'),sel=q('select'),run=q('#run'),drag=q('#drag'),step=q('#step'),op=q('input'),out=q('output')
+const load=async src=>{let i=new Image;i.src=src;await i.decode();return i}
+async function init(){
+let a=await (await fetch('./all-walks-project.json?v=78')).json(),base=await load(a.svgContent.split('href="')[1].split('"')[0]),rooms=[["watch","Behind the glass",3,112,207,48,81,204,173,1,3],["nectar","Hover",6,732,1024,100,-36,151,286,1,0.36],["flock","Last light",8,334,591,309,168,330,442,0,1.3],["walk","Night shift",10,828,1024,340,249,480,558,0,1.15],["deep","Open water",10,224,654,555,404,616,757,1,2.5],["bell","Medusa",9,107,206,747,777,1021,997,0,2.8],["dance","Slow dance",7,225,433,834,772,976,1027,1,2.3],["wood","The clearing",5,458,742,764,674,897,969,0,3.4],["blink","Blink",4,754,1024,667,574,828,894,1,3.4],["shoal","Silver tide",8,105,266,1053,1089,1266,1289,1,1.8],["light","Overtime",2,288,585,1086,1016,1223,1261,1,4],["leaf","Dew",7,609,823,1008,957,1186,1220,0,2],["cat","The sill",6,904,1024,937,906,1147,1168,1,2.6],["tide","Moon pull",9,106,377,1366,1326,1502,1544,1,3.1],["late","Last to leave",3,390,581,1324,1297,1472,1499,0,1.8],["rose","After hours",5,786,1024,1270,1216,1405,1446,1,1.35]]
+let all=await Promise.all(rooms.map(async ([id,name,n,x,r,l,u,v,b,tilt,p],k)=>{
+sel.add(new Option(name+' · '+n+' frames',k))
+let z=a.settings['zone-'+k],y=Math.min(l,u),w=r-x,h=Math.max(b,v)-y,path=new Path2D('M'+x+' '+l+'L'+r+' '+u+'V'+v+'L'+x+' '+b+'Z')
+return {id,name,n,x,y,w,h,p,path,z,frames:await Promise.all(a.frameSources[id].frames.map(load)),j:0}
+}))
+q('#msg').remove()
+const led=q('#led'),readout=q('#nit');led.value=500;try{const saved=localStorage.getItem('itb.panel.77');if(saved)led.value=+saved}catch{};readout.textContent='≈ '+led.value+' cd/m²';led.oninput=()=>{readout.textContent='≈ '+led.value+' cd/m²';dirty=true;try{if(+led.value)localStorage.setItem('itb.panel.77',led.value)}catch{}};const gap=q('#gap'),help=q('#help')
+let test=0
+let playing=true,manual=false,dx=0,dy=0,start=0,clock=0,view=[0,0,1],dirty=true
+function draw(now){
+if(playing)clock+=Math.min(100,now-start)/1000
+start=now
+let focus=all[+sel.value],list=focus?[focus]:all
+for(let r of list){
+let j=r.j
+if(playing){let t=clock%r.p;j=r.id==='blink'?(t<r.p-.23?0:t<r.p-.18?1:t<r.p-.09?2:3):Math.floor(t/r.p*r.n);j=Math.min(r.n-1,j)}
+if(test){let v=r.z.revealDirection,phase=-(v.dx*dx+v.dy*dy)*test/762*r.n/r.z.slitPitchMm;j=(Math.round(phase)%r.n+r.n)%r.n}
+else if(manual){j=(((r.origin??0)+Math.trunc(dx/5))%r.n+r.n)%r.n}
+if(r.j!==j){r.j=j;dirty=true}
+}
+if(dirty){
+dirty=false;g.resetTransform();g.fillStyle='#05080e';g.fillRect(0,0,1229,1536)
+let k=focus?Math.min(1160/focus.w,1300/focus.h):1,tx=focus?614.5-(focus.x+focus.w/2)*k:102.4,ty=focus?768-(focus.y+focus.h/2)*k:0
+view=[tx,ty,k];g.translate(tx,ty);g.scale(k,k);g.drawImage(base,-102.4,0,1228.8,1536)
+if(focus){g.fillStyle='#010511ca';g.fillRect(-103,0,1230,1536)}
+for(let r of list){
+g.save();g.clip(r.path)
+const opacity=+op.value/100,open=r.z.windowWidth/r.z.slitPitchMm
+const pitchPx=r.z.slitPitchMm*1228.8/203.2*k
+const screenPitch=pitchPx*Math.min(1,(c.clientWidth||400)*(globalThis.devicePixelRatio||1)/1229)
+const contrast=Math.min(1,Math.max(0,(screenPitch-2)/4))
+const effective=opacity*(1-contrast*.72),exposure=(.28+Number(led.value)*.0045)*((1-effective)+effective*open)
+const gain=Math.pow(exposure,1/2.2)
+g.filter='brightness('+gain+')';g.drawImage(r.frames[r.j],r.x,r.y);g.filter='none'
+if(opacity*contrast>0){
+g.translate(512,768);g.rotate(r.z.revealDirection.angle*Math.PI/180)
+g.globalAlpha=opacity*contrast*.72;g.fillStyle='#000'
+let pitch=r.z.slitPitchMm*1228.8/203.2
+for(let i=-Math.ceil(960/pitch);i<960/pitch;i++)g.fillRect(i*pitch,-1024,pitch*(1-r.z.windowWidth/r.z.slitPitchMm),2048)
+}
+g.restore()}
+out.textContent=focus?'Pose '+(focus.j+1)+' / '+focus.n+' · '+focus.z.slitPitchMm.toFixed(2)+' mm pitch':test?'View shift '+Math.round(dx)+' × '+Math.round(dy)+' mm':manual?'Linked swipe · 5 px per pose':'16 windows · 102 poses'
+}
+requestAnimationFrame(draw)
+}
+function mode(play,hand){if(hand&&!manual){for(let r of all)r.origin=r.j;dx=0}playing=play;manual=hand;run.textContent=play?'Pause':'Play';drag.setAttribute('aria-pressed',hand);dirty=true}
+function exitTest(){test=0;gap.value='0';help.textContent='Tap a window to zoom. Swipe to advance all windows together, or choose a gap to test the slat directions.'}
+gap.onchange=()=>{test=+gap.value;if(!test){exitTest();mode(true,false);return}
+mode(false,true);dx=dy=0;help.textContent='Drag across the artwork. Each screen pixel represents 1 mm of viewer travel at 30 inches. Movement along a slit holds its pose. This is a geometry preview.'}
+run.onclick=()=>{exitTest();mode(!playing,false)};drag.onclick=()=>{let was=test;exitTest();mode(false,!!was||!manual)}
+step.onclick=()=>{exitTest();mode(false,false);for(let r of all)r.j=(r.j+1)%r.n}
+sel.onchange=op.oninput=()=>dirty=true
+let down
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);down=[e.clientX,e.clientY,manual?dx:0,null,dy]}
+c.onpointermove=e=>{if(down){let x=e.clientX-down[0],y=e.clientY-down[1]
+if(!down[3]&&Math.hypot(x,y)>=4){down[3]=Math.abs(x)>=Math.abs(y)?'x':'y';mode(false,true)}
+if(down[3]){if(test){dx=down[2]+x;dy=down[4]+y}else dx=down[2]+(down[3]==='x'?x:y);dirty=true}}}
+c.onpointerup=e=>{if(!down)return;let moved=Math.hypot(e.clientX-down[0],e.clientY-down[1]);let swiped=down[3];down=null;if(swiped||moved>4)return;if(sel.value!='-1')sel.value=-1;else{let b=c.getBoundingClientRect(),scale=Math.min(b.width/1229,b.height/1536),x=(e.clientX-b.left-b.width/2)/scale+512,y=(e.clientY-b.top-b.height/2)/scale+768;g.resetTransform();sel.value=all.findIndex(r=>g.isPointInPath(r.path,x,y))}dirty=true}
+c.onpointercancel=()=>down=null;requestAnimationFrame(draw)
+}
+init().catch(()=>q('#msg').textContent='Unable to load the tower. Refresh to retry.')
+</script></html>

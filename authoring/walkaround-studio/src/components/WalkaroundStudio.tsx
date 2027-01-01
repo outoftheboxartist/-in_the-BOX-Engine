@@ -1,0 +1,71 @@
+import { Eye, Square, ScanLine, Route, X } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
+import "./WalkaroundStudio.css";
+
+const tabs = [
+  { id: "view", label: "View", icon: Eye },
+  { id: "frame", label: "Frame", icon: Square },
+  { id: "zone", label: "Zone", icon: ScanLine },
+  { id: "paths", label: "Paths", icon: Route },
+] as const;
+
+export type WalkaroundStudioTab = typeof tabs[number]["id"] | null;
+
+interface WalkaroundStudioProps {
+  children?: ReactNode;
+  view?: ReactNode;
+  frame?: ReactNode;
+  zone?: ReactNode;
+  paths?: ReactNode;
+  transport?: ReactNode;
+  camera?: ReactNode;
+  className?: string;
+  selectedTab?: WalkaroundStudioTab;
+  onTabChange?: (tab: WalkaroundStudioTab) => void;
+}
+
+/** Non-modal studio controls: orbit and zoom remain available while inspectors are open. */
+export function WalkaroundStudio({
+  children, view, frame, zone, paths, transport, camera, className,
+  selectedTab, onTabChange,
+}: WalkaroundStudioProps) {
+  const [localTab, setLocalTab] = useState<WalkaroundStudioTab>(null);
+  const tab = selectedTab === undefined ? localTab : selectedTab;
+  const panels = { view, frame, zone, paths };
+  const title = tabs.find(item => item.id === tab)?.label;
+  const panelId = useId();
+  function select(next: WalkaroundStudioTab) {
+    if (selectedTab === undefined) setLocalTab(next);
+    onTabChange?.(next);
+  }
+  return (
+    <div className={`walk-studio ${tab ? "walk-studio--inspecting" : ""} ${children == null ? "walk-studio--overlay" : ""} ${className ?? ""}`}>
+      <div className="walk-studio__stage">
+        {children}
+        {camera && <div className="walk-studio__camera">{camera}</div>}
+      </div>
+      <div className="walk-studio__tools">
+        <nav aria-label="Walkaround tools" className="walk-studio__tabs">
+          {tabs.map(({ id, label, icon: Icon }) => (
+            <button key={id} type="button" aria-expanded={tab === id} aria-controls={panelId}
+              disabled={panels[id] == null} onClick={() => select(tab === id ? null : id)}>
+              <Icon size={17} aria-hidden="true" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+        <section id={panelId} aria-label={title ? `${title} controls` : "Walkaround controls"} hidden={!tab} className="walk-studio__sheet">
+          {tab && <>
+            <header className="walk-studio__sheet-heading"><span>{title}</span>
+              <button type="button" aria-label={`Close ${title} controls`} onClick={() => select(null)}><X size={16} aria-hidden="true" /></button>
+            </header>
+            {panels[tab]}
+          </>}
+        </section>
+      </div>
+      {transport && <div aria-label="Walkaround playback" className="walk-studio__transport">{transport}</div>}
+    </div>
+  );
+}
+
+export default WalkaroundStudio;

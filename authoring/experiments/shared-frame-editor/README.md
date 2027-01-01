@@ -1,0 +1,14 @@
+# Shared drawing workspace and 3D Stack polish
+
+Private test only. The starting point is the speed branch from commit fd3d2c6 (private test v2). The optical renderer and production source were not replaced.
+
+- Create is the palette reference. The root tools and four navigation steps stay present at phone widths and in focus mode. Active editing affordances reuse cyan/pink tokens.
+- Animate retains its strip in Frame, Sliced and Preview. Edit This Frame starts on the chosen optical slot. Both it and Draw from Here use the same inline canvas, tools, and frame strip. Normal frame edits fork the selected zone's media, preserve slot geometry and other sources. A previously empty halftone zone starts at the measured number of slots.
+- Flat mini-map uses the patch's physical position over a rear-only frame composite. Angled drawing shows the projected live footprint over the current layer and keeps the existing physical projection at save. Compare in Tools ghosts an adjacent frame without baking it in.
+- Motion includes named effects, and Draw motion path. Imports, undo, background removal, halftone, pan, zoom, and GIF export remain available. The ink guide and context previews are not exported into the brush texture.
+- 3D Walkaround has one cyan Frame Stack toggle beside Camera. It retains the original viewport and palette, turns to the rear before spreading, and collapses before turning back. The flip honors reduced motion.
+- Chrome proof: edited a frame, observed the stroke in the flat mini-map, saved, and returned to Animate; Draw at this view opened the inline angled map; the toggle appeared beside Camera and opened the exploded rear view. Node regression checks cover slot sampling, workflow layout, source wiring and choreography. No use of an Android handset.
+
+Onion skins start with one neighboring frame at 30% opacity. The common editor remembers 1–4 layers, opacity, and on/off on the current browser. It prefers the previous frame when both neighbors are equally close. Fainter outer guides are drawn on a separate DOM layer, not into the frame canvas. Chrome QA: one guide by default, opacity 0 hid it, the maximum showed the three available neighbors in the four-frame fixture, and the four-layer setting carried to Draw from Here.
+
+Top mask editing is an explicit switch inside both shared entry points. It is a whole-front, straight-on canvas; returning to rear preserves the current frame draft. The current Base color is shown in a compact swatch. Rear color is saved by frame underneath editable ink, with a Make solid option for the current slot. Front color and brush ink are project-level paint, composited only onto the existing front mask alpha in preview and raster fabrication. No slit pitch, contour, direction, count, or cut SVG is changed. Existing projects without these properties keep their inherited colors.

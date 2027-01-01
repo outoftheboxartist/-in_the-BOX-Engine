@@ -1,0 +1,51 @@
+/* The same Create shell, type, accent tokens and task hierarchy as Optical Regions. */
+.itb-hf-root{display:flex;flex-direction:column;height:100%;min-height:0;max-width:1160px;margin:auto;padding:8px 12px max(8px,env(safe-area-inset-bottom));gap:8px}
+.itb-hf-header{display:grid;gap:7px;flex:none}
+.itb-hf-workbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,334px);gap:18px}
+.itb-hf-workspace .itb-hf-preview{display:flex;flex-direction:column;min-height:0;padding:0;border:0;background:transparent;gap:6px}
+.itb-hf-workspace .itb-hf-toolbar{display:flex;gap:5px;flex:none;flex-wrap:wrap}
+.itb-hf-preview>.itb-hf-toolbar{flex-wrap:nowrap}
+.itb-hf-preview>.itb-hf-toolbar button{flex:1;min-width:0;font-size:11px;white-space:nowrap;padding-inline:5px}
+.itb-hf-gallery{flex:1;min-height:120px;height:100%}
+.itb-hf-gallery figure{min-height:0}
+.itb-hf-gallery canvas{max-height:calc(100% - 24px);width:auto;height:auto}
+.itb-hf-preview .itb-im-empty{flex:1;border:0;min-height:0}
+.itb-hf-inspector{display:flex;flex-direction:column;min-width:0;min-height:0;border-top:1px solid var(--edge);padding-top:6px;gap:6px}
+.itb-hf-dock-tabs{grid-template-columns:1fr 1fr;flex:none}
+.itb-hf-dock-body{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#39606a #0c1015;display:grid;align-content:start;gap:8px}
+.itb-hf-workspace .itb-hf-section{display:grid;gap:5px;border:1px solid #263741;border-radius:6px;background:#0c1015;padding:8px;min-width:0}
+.itb-hf-workspace h3{font:700 10px/1.4 ui-monospace,monospace;color:var(--cyan);margin:0;letter-spacing:.1em;text-transform:uppercase}
+.itb-hf-workspace p{margin:0}.itb-hf-workspace small,.itb-hf-note{color:#aeb3bd;font-size:11px;line-height:1.4}
+.itb-hf-control{display:grid;gap:3px;min-width:0}.itb-hf-control>label,.itb-hf-check{color:#c6c9d2;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.itb-hf-workspace .itb-hf-field{grid-template-columns:minmax(0,1fr) 60px;gap:7px}
+.itb-hf-workspace .itb-hf-field:has(.itb-dial-wrap){grid-template-columns:34px minmax(0,1fr) 62px}
+.itb-hf-workspace input[type=number]{width:100%;min-height:31px;padding:3px 4px;text-align:right;color:var(--pink);background:#101116;font-variant-numeric:tabular-nums}
+.itb-hf-workspace input[type=range]{accent-color:var(--cyan);height:28px}
+.itb-hf-check{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;min-height:30px}
+.itb-hf-check input{accent-color:var(--cyan);width:18px;height:18px}
+.itb-hf-more{border:1px solid var(--edge);border-radius:6px;padding:8px;background:#13151a;min-width:0}.itb-hf-more summary{cursor:pointer;color:#d4d7de}.itb-hf-more[open]{display:grid;gap:7px}
+.itb-hf-more .itb-hf-section{margin-top:8px}.itb-hf-workspace details[open]>summary{margin-bottom:6px}.itb-hf-workspace input[readonly]{width:100%}
+.itb-hf-workspace table{width:100%;border-collapse:collapse;font-size:11px}.itb-hf-workspace th,.itb-hf-workspace td{padding:4px;text-align:left;border-bottom:1px solid #30353b}
+.itb-hf-workspace .itb-hf-polarity{color:var(--pink)}.itb-hf-workspace .itb-hf-zoom{display:flex}
+.itb-hf-zoom .itb-hf-note{flex:1;min-width:0}.itb-hf-footer{flex:none}.itb-hf-footer .itb-hf-note{min-height:15px;font-size:11px}.itb-hf-footer .itb-im-actions button:last-child{min-width:78px}
+.itb-hf-workspace[data-mode=photo] .itb-hf-inspector{display:none}
+@media(max-width:799px){.itb-hf-root{padding:6px 8px;gap:5px}.itb-hf-workbody{display:flex;flex-direction:column;gap:6px}.itb-hf-preview{flex:1;min-height:140px!important}.itb-hf-gallery{min-height:100px;flex:1}.itb-hf-inspector{flex:0 1 auto;max-height:44%;min-height:0}.itb-hf-dock-body{max-height:clamp(145px,calc(100dvh - 490px),280px)}.itb-hf-workspace .itb-hf-section{padding:5px;gap:3px}.itb-hf-workspace .itb-hf-control{grid-template-columns:108px minmax(0,1fr);align-items:center;gap:5px}.itb-hf-workspace .itb-hf-field{grid-template-columns:minmax(0,1fr) 53px}.itb-hf-workspace .itb-hf-field:has(.itb-dial-wrap){grid-template-columns:34px minmax(0,1fr) 50px}.itb-hf-footer .itb-hf-note{font-size:10px}.itb-hf-preview>.itb-hf-toolbar button{min-height:30px;font-size:10px}.itb-hf-workspace .itb-im-source button{min-height:30px}.itb-hf-dock-tabs button{min-height:30px}.itb-hf-zoom .itb-hf-note{font-size:10px}.itb-hf-zoom button{font-size:11px}.itb-hf-workspace .itb-im-gallery figure{justify-content:center}}
+@media(prefers-reduced-motion:no-preference){.itb-hf-workspace .itb-hf-section:not([hidden]){animation:itb-im-rise .18s ease-out}}
+
+.itb-hf-dock-tabs{display:grid;grid-template-columns:1fr 1fr!important}.itb-hf-workspace .itb-hf-preview button:last-child[aria-pressed=true]{background:#0b2a31;border-color:#226775;color:var(--cyan)}
+
+.itb-hf-count{font-size:11px;color:var(--cyan);font-weight:650}
+/* Match the compact optical-region proportions. */
+.itb-hf-root{max-width:1600px;gap:5px}
+.itb-hf-header{gap:4px}
+.itb-hf-workspace input[type=range]{height:24px}
+.itb-hf-workspace input[type=number]{min-height:27px}
+.itb-hf-control,.itb-hf-workspace .itb-hf-section{gap:3px}
+@media(min-width:800px){.itb-hf-header{grid-template-columns:minmax(0,1fr) 280px}.itb-hf-workbody{grid-template-columns:minmax(0,1fr) 280px;gap:12px}.itb-hf-footer{display:flex;align-items:center;justify-content:space-between}.itb-hf-footer .itb-im-actions{min-width:260px}}
+@media(max-width:799px){.itb-hf-inspector{max-height:35%}.itb-hf-dock-body{max-height:clamp(115px,27dvh,218px)}}
+.itb-hf-workspace .itb-hf-field.hf-steps{grid-template-columns:minmax(0,1fr) 40px 40px 56px;gap:4px}
+.itb-hf-workspace .itb-hf-field.hf-steps:has(.itb-dial-wrap){grid-template-columns:34px minmax(0,1fr) 40px 40px 56px}
+.itb-hf-workspace .hf-steps button.hf-step{padding:0;width:40px;min-width:0;min-height:42px;touch-action:manipulation;color:#51ebf4;font-size:15px}
+.itb-hf-workspace .hf-steps button.hf-step:active{background:#07616a}
+.itb-hf-workspace .hf-steps input{min-width:0;width:100%;box-sizing:border-box}
+@media(max-width:405px){.itb-hf-workspace .itb-hf-control:has(.hf-steps){grid-template-columns:1fr}}

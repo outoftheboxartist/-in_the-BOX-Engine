@@ -1,0 +1,2 @@
+# Trim GIF before import
+Verified in desktop Chrome: a 30-frame fixture defaults to 12 imported poses. Reference Studio and direct zone import kept only seven poses sampled from original frames 6–22. Exported project retains seven frames, 850 milliseconds, and matches both original endpoint pixels. The tested zone keeps its three optical frames and can be adjusted independently. Draw from Here imported the default 12 poses. The original All Black template remains unchanged.

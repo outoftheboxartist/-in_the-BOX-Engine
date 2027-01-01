@@ -1,0 +1,45 @@
+.desk83{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:5px;background:#090a0d;color:#eaeef4;font:13px system-ui;position:relative;isolation:isolate}
+.desk83 button{display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:8px;min-height:36px;min-width:38px;padding:4px 10px;color:#c5cbd5;cursor:pointer;font-weight:550}
+.desk83 button:is([data-on=true],:hover,:focus-visible){color:#6cf7ff;background:#10272d;border-color:#286570}
+.desk83 button:disabled{opacity:.38}
+.views83,.name83,.film83,.choices83,.pop83 form,.pop83 label{display:flex;align-items:center;gap:4px}
+.views83{padding-top:5px;max-width:100%}
+.views83 button:last-child{margin-left:8px;border:1px solid #34404a}
+.stage83{position:relative;width:100%;flex:1;min-height:0;background:radial-gradient(#202631 .75px,transparent .85px) center/16px 16px}
+.art83{position:absolute;inset:1%;width:98%;height:98%;touch-action:manipulation}
+.mini83{position:absolute;right:10px;top:6px;width:min(22%,128px);height:26%;background:#0b0e14eb;border:1px solid #43535c;border-radius:6px;padding:4px}
+.dock83{width:min(100%,780px);padding:0 10px max(8px,env(safe-area-inset-bottom));background:#101217;border-top:1px solid #292e38;position:relative}
+.name83 strong{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.name83 span{color:#8d9aa9;font:12px monospace}
+.name83 button:first-child{color:#60faff}
+.fields83{display:grid;grid-template-columns:.83fr 1.12fr 1.12fr 1fr 1fr;gap:4px}
+.fields83 button{flex-direction:column;background:#181c22;padding:4px 0;gap:2px}
+.fields83 small{color:#aeb7c6;font-size:11px}
+.fields83 b{font-size:13px;font-variant-numeric:tabular-nums;height:27px;display:grid;place-items:center}
+.film83{padding-top:7px}
+.film83>button{background:#271523;color:#ff82bb;font-size:23px;height:56px}
+.strip83{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#35404a transparent}
+.strip83 button{position:relative;background:#050608;width:68px;height:56px;flex:none;padding:2px;border:1px solid #333945;user-select:none;-webkit-touch-callout:none}
+.strip83 button[data-on=true]{border:2px solid #58f5ff}
+.strip83 img{height:100%;width:100%;object-fit:contain;pointer-events:none}
+.strip83 span{position:absolute;bottom:1px;left:1px;padding:1px 4px;border-radius:4px;background:#000c;color:white;font:11px monospace}
+.pop83{position:absolute;bottom:100%;left:0;right:0;background:#12151bf7;padding:10px 46px 10px 8px;border:1px solid #303844;border-radius:12px 12px 0 0;max-height:44dvh;overflow:auto;text-align:center}
+.pop83 .done83{position:absolute;right:4px;top:8px;color:#60faff}
+.pop83 label,.pop83 form,.choices83{justify-content:center;flex-wrap:wrap}
+.pop83 label{gap:10px;min-height:34px}
+.pop83 input{accent-color:#4feaff;width:45%;min-height:30px}
+.pop83 input[type=number]{background:#06080c;color:white;font-size:16px;padding:6px}
+.wave83{width:100%;height:74px;margin-top:6px;background:#090c10;touch-action:none}
+.empty83{padding:16px;color:#aab6c0}
+@media(max-width:760px){[data-studio80=animate]:has(.desk83) .s80-actions{display:none!important}.views83 button,.choices83 button{padding:4px 7px;font-size:12px}.desk83{gap:1px}}
+@media(max-width:360px){.fields83 b{font-size:11px}.fields83 small{font-size:10px}.dock83{padding-inline:4px}}
+.fields83{grid-template-columns:repeat(4,minmax(0,1fr))}
+.overview84{position:absolute;top:8px;right:8px;width:min(24%,132px);height:min(34%,190px);display:flex;flex-direction:column;background:#0b0e14ed;border:1px solid #43535c;border-radius:7px;overflow:hidden}
+.overview84 .mini83{position:static;flex:1;width:100%;min-height:0;border:0}
+.overview84 button{font-size:11px;min-height:30px;padding:0;color:#7bedea}
+.desk83 .pop83:not(:has(.strip83))>button:not(.done83){margin:2px;background:#202a34}
+.desk83 .pop83>button:not(.done83):hover{border-color:#ff65af}
+.desk83 .strip83 input[hidden]{display:none}
+.desk83 .next83{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 2px 0;color:var(--work-muted);font-size:12px}
+.desk83 .empty83{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 14px}
+@media(max-width:760px){.views83 button:last-child{margin-left:2px}.desk83 .next83{padding-top:3px}}

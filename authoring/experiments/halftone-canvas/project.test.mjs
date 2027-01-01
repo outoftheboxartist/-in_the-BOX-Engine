@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {makeHalftoneProject,nearestHalftone} from '../../../dist/halftone-studio/project.mjs';
+import {vectorSVG} from '../../../dist/halftone-studio/math.mjs';
+const o={width:241.3,height:190.5,pitch:2.4,angle:37};
+const z=(row,col,polarity,frames)=>({row,col,polarity,frames,count:30,bar80:.65,gap80:.55});
+const p=makeHalftoneProject({options:o,zones:[z(0,0,'normal',4),z(0,2,'inverse',3),z(0,3,'normal',1)],front:'data:image/png;base64,ABC=',name:'Test'});
+assert.equal(p.zones.length,2);
+const [a,b]=Object.values(p.settings);
+assert.deepEqual([a.phase,b.phase],[.5,0]);
+assert.deepEqual([a.frameCount,b.frameCount],[4,3]);
+assert.equal(a.revealDirection.angle,307);
+assert(a.isStatic&&b.isStatic&&a.windowWidth<=.9*2.4/4);
+assert.match(vectorSVG({bars:[]},o,'normal','in'),/width="9.5in" height="7.5in"/);
+const rect=(x,id)=>({getBBox:()=>({x,y:0,width:10,height:10}),getAttribute:()=>id});
+const svg={querySelectorAll:()=>[rect(0,'A'),rect(20,'C')],viewBox:{baseVal:{x:0,y:0,width:30,height:10}}};
+assert.equal(nearestHalftone(svg,18,5),'C');assert.equal(nearestHalftone(svg,-1,5),null);
+console.log('Verified zone eligibility, phase, aperture, nearest-region selection, and inch SVG dimensions.');

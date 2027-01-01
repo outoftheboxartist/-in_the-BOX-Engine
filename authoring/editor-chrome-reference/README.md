@@ -1,0 +1,2 @@
+# Editor chrome reference
+Style-only overlay for the existing v32 Swivel Grid app. DESIGN.md records the header and dual-rail visual reference. Project Library cards, header Draw poses and right Editor controls get the original flat treatment. No project schema, layout geometry, optical engine, actions, Freeform or history controls changed. Font assets are sourced from JetBrains Mono's upstream and retain their SIL Open Font License.

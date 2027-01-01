@@ -1,0 +1,95 @@
+/* Create is the workbench palette reference. These are UI colors, never image filters. */
+[data-studio80] {
+  --flow-cyan:#00f0ff;
+  --flow-cyan-bg:#0c2b32;
+  --flow-cyan-line:#237683;
+  --flow-pink:#ff65af;
+  --flow-pink-bg:#311626;
+  --flow-pink-line:#8c4164;
+  --flow-warm:#ffc66a;
+  --flow-shell:#090a0d;
+  --ice:var(--flow-cyan);
+  --rose:var(--flow-pink);
+  --warm:var(--flow-warm);
+}
+
+[data-studio80][data-studio80] > [data-workbench-header] {
+  display:grid!important;
+  position:sticky;
+  inset-block-start:0;
+  flex:none;
+  min-inline-size:0;
+  background:var(--flow-shell);
+}
+
+/* Override the old Animate-only and canvas-focus chrome hiding rules. */
+[data-studio80][data-studio80] [data-workbench-header] > .s80-actions {
+  display:flex!important;
+  min-inline-size:0;
+  max-inline-size:100%;
+}
+[data-studio80][data-studio80] [data-workbench-header] > .itb-flow-nav {
+  display:grid!important;
+  min-inline-size:0;
+}
+
+/* The current root section and selected guides share the Create cyan. Pink is for making changes. */
+[data-studio80][data-studio80] .itb-flow-step:is([aria-pressed=true],[aria-expanded=true]) {
+  color:var(--flow-cyan);
+  background:var(--flow-cyan-bg);
+  border-color:var(--flow-cyan-line);
+}
+[data-studio80] .s80-actions button[data-signal=pink] {
+  color:var(--flow-pink);
+  border-color:var(--flow-pink-line);
+}
+[data-studio80] :is(.desk83,.itb-stack,[data-frame-editor]) {
+  --work-cyan:var(--flow-cyan);
+  --work-cyan-on:var(--flow-cyan-bg);
+  --work-cyan-edge:var(--flow-cyan-line);
+  --work-pink:var(--flow-pink);
+  --work-pink-on:var(--flow-pink-bg);
+  --work-amber:var(--flow-warm);
+  accent-color:var(--flow-cyan);
+}
+[data-studio80] .desk83 svg :is([data-zone][stroke="#30efff"],[data-zone][data-selected=true]) {
+  stroke:var(--flow-cyan);
+}
+[data-studio80] .desk83 .strip83 :is([data-on=true],[aria-pressed=true]) {
+  border-color:var(--flow-cyan);
+}
+[data-studio80] [data-workbench-header] :is(button,input):focus-visible {
+  outline-color:var(--flow-cyan);
+}
+
+@media(max-width:760px) {
+  [data-studio80][data-studio80] > [data-workbench-header] {
+    grid-template-columns:minmax(0,1fr);
+    gap:4px;
+    padding:4px 5px;
+  }
+  [data-studio80][data-studio80] [data-workbench-header] > .s80-actions {
+    grid-column:1;
+    grid-row:2;
+    inline-size:100%;
+    justify-content:space-between;
+    overflow-x:auto;
+    scrollbar-width:thin;
+    overscroll-behavior-inline:contain;
+  }
+  [data-studio80][data-studio80] [data-workbench-header] > .itb-flow-nav {
+    grid-column:1;
+    grid-row:3;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:1px;
+    inline-size:100%;
+  }
+  [data-studio80] [data-workbench-header] .itb-flow-step {
+    min-inline-size:0;
+    min-block-size:36px;
+    padding:3px 0;
+    font-size:clamp(10px,2.95vw,12px);
+  }
+  [data-studio80] [data-workbench-header] .itb-flow-num { display:none; }
+  [data-studio80] [data-workbench-header] .s80-actions button { min-block-size:36px; }
+}

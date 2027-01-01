@@ -1,0 +1,202 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./assets/fonts/JetBrainsMono-Regular.woff2?inline") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./assets/fonts/JetBrainsMono-Bold.woff2?inline") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  /* [INTHE] Theme Brand Colors */
+  --color-brand-black: #000000;
+  --color-brand-dark: #0c0c0c;
+  --color-brand-charcoal: #121212;
+  --color-brand-gray: #1a1a1a;
+  --color-brand-light-gray: #262626;
+  --color-brand-accent-red: #ff0000;
+  --color-brand-accent-red-hover: #cc0000;
+  --color-brand-accent-cyan: #00f0ff;
+  --color-brand-accent-cyan-hover: #00c8d6;
+  --color-brand-accent-pink: #ff007f;
+
+  /* Custom Cyber Grid Pulse Animation */
+  --animate-cyber-pulse: cyber-pulse 8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+
+  @keyframes cyber-pulse {
+    0%, 100% {
+      opacity: 0.4;
+      filter: brightness(0.85);
+    }
+    50% {
+      opacity: 0.95;
+      filter: brightness(1.15);
+    }
+  }
+}
+
+/* scanline background effect */
+.bg-scanlines {
+  background-image: linear-gradient(
+    rgba(18, 18, 18, 0) 50%, 
+    rgba(0, 0, 0, 0.25) 50%
+  );
+  background-size: 100% 4px;
+}
+
+/* Subtle digital grid pattern background */
+.bg-grid-cyber {
+  background-size: 24px 24px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+}
+
+/* 3D Anaglyph neon effect for [INTHE] logo text */
+.anaglyph {
+  text-shadow: 
+    -1.5px -1.5px 0 rgba(0, 240, 255, 0.8),  /* Cyan */
+    1.5px 1.5px 0 rgba(255, 0, 127, 0.8);   /* Pink */
+}
+
+/* Hammered / Frosted glass textures */
+.frosted-metallic {
+  background: rgba(18, 18, 18, 0.8);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.frosted-bright-cyan {
+  background: rgba(0, 240, 255, 0.1);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.1);
+}
+
+.frosted-bright-red {
+  background: rgba(255, 0, 0, 0.08);
+  border: 1px solid rgba(255, 0, 0, 0.3);
+  box-shadow: 0 0 15px rgba(255, 0, 0, 0.08);
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e1e1e;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #00f0ff;
+}
+
+/* Keep every command reachable on narrow Android Chrome surfaces. */
+@media (max-width: 399px) {
+  [data-workbench-header] { padding-inline: 7px; column-gap: 4px; grid-template-columns: auto minmax(0,1fr); }
+  [data-workbench-header] > div:nth-child(2) { gap: 1px; }
+  [data-workbench-header] > div:nth-child(2) button { min-width: 27px; padding-inline: 6px; }
+  [data-workbench-header] > div:nth-child(3) { gap: 3px; }
+  [data-workbench-header] > div:nth-child(3) button { min-width: 28px; min-height: 28px; justify-content: center; padding-inline: 5px; }
+}
+
+/* Reference palette: IN THE BOX's black workbench with functional signal colors. */
+:root {
+  --box-cyan: #00f0ff;
+  --box-pink: #ff007f;
+  --box-pink-ink: #ff65af;
+  --box-amber: #ffb800;
+  --box-violet: #b7a1ff;
+  --box-surface: #0c0c0c;
+  --box-rule: #262626;
+}
+[data-signal="cyan"] { --box-signal: var(--box-cyan); }
+[data-signal="pink"] { --box-signal: var(--box-pink-ink); }
+[data-signal="amber"] { --box-signal: var(--box-amber); }
+[data-signal="violet"] { --box-signal: var(--box-violet); }
+.box-signal-control {
+  color: var(--box-signal, var(--box-cyan));
+  border-color: color-mix(in srgb, var(--box-signal, var(--box-cyan)) 32%, #141414);
+  background: #0b0b0b;
+}
+.box-signal-control:not(:disabled):hover,
+.box-signal-control[aria-pressed="true"] {
+  border-color: var(--box-signal, var(--box-cyan));
+  background: color-mix(in srgb, var(--box-signal, var(--box-cyan)) 13%, #000);
+  color: var(--box-signal, var(--box-cyan));
+}
+.box-signal-control:focus-visible { outline-color: var(--box-signal, var(--box-cyan)); }
+.box-brand-type { text-shadow: 1px 0 #ff007f68, -1px 0 #00f0ff44; }
+.box-divider-signal { border-bottom-color: #252525; }
+.box-divider-signal::after {
+  content: "";
+  position: absolute; bottom: -1px; left: 0; height: 1px; width: 66px; pointer-events: none;
+  background: linear-gradient(90deg, #00f0ff 0 30%, transparent 30% 38%, #ff007f 38% 63%, transparent 63% 69%, #ffb800 69% 78%, transparent 78%);
+  opacity: .56;
+}
+@media (forced-colors: active) {
+  .box-brand-type { text-shadow: none; }
+  .box-divider-signal::after { display: none; }
+}
+
+/* Keep newer Editor controls in the original flat, mono panel language. */
+.box-editor-chrome {
+  color: #e6e2dd;
+  background: #0c0c0c;
+  border-color: #262626;
+  box-shadow: none;
+}
+.box-console-meta {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.box-console-action {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  border-color: #353535;
+  background: #0b0b0b;
+  color: #dedad4;
+  box-shadow: none;
+}
+.box-console-action[data-signal] {
+  border-color: color-mix(in srgb, var(--box-signal) 35%, #1b1b1b);
+  color: var(--box-signal);
+}
+.box-console-action:not(:disabled):hover,
+.box-console-action[aria-pressed="true"] {
+  background: #161616;
+  border-color: var(--box-signal, var(--box-cyan));
+  color: var(--box-signal, var(--box-cyan));
+  box-shadow: none;
+}
+.box-console-action:focus-visible {
+  outline: 2px solid var(--box-signal, var(--box-cyan));
+  outline-offset: 2px;
+}
+@media(max-width: 399px) {
+  .box-editor-actions .box-console-action { letter-spacing: 0; }
+}

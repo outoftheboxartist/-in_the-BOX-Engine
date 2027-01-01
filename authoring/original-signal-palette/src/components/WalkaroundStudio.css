@@ -1,0 +1,80 @@
+.walk-studio {
+  --ws-surface: var(--box-surface, #0c0c0c);
+  --ws-border: var(--box-rule, #262626);
+  --ws-accent: var(--box-cyan, #00f0ff);
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) min(26vw, 306px);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  color: #eff4f8;
+  background: #080808;
+}
+.walk-studio__stage { grid-area: 1 / 1; position: relative; min-height: 0; overflow: hidden; }
+.walk-studio__camera { position: absolute; z-index: 21; right: 12px; top: 12px; pointer-events: auto; }
+.walk-studio__tools {
+  grid-area: 1 / 2 / 3 / 3;
+  display: flex; flex-direction: column;
+  min-height: 0; min-width: 0; z-index: 22;
+  border-left: 1px solid var(--ws-border);
+  background: var(--ws-surface);
+  pointer-events: auto;
+}
+.walk-studio:not(.walk-studio--inspecting) { grid-template-columns: minmax(0, 1fr); }
+.walk-studio:not(.walk-studio--inspecting) .walk-studio__tools {
+  grid-area: 1 / 1; place-self: start start; margin: 12px; border: 1px solid var(--ws-border);
+  border-radius: 8px; max-width: calc(100% - 80px);
+}
+.walk-studio__tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; padding: 5px; }
+.walk-studio__tabs button, .walk-studio__sheet-heading button {
+  display: grid; place-content: center; place-items: center; gap: 3px;
+  min-height: 44px; min-width: 44px; padding: 4px;
+  border: 1px solid transparent; border-radius: 5px;
+  font-size: 12px; line-height: 1.1; color: #c8d4dc;
+}
+.walk-studio__tabs button:hover, .walk-studio__sheet-heading button:hover { background: #181818; }
+ .walk-studio__tabs button svg { color: var(--box-signal, var(--ws-accent)); }
+.walk-studio__tabs button[aria-expanded="true"] {
+  --active-signal: var(--box-signal, var(--ws-accent));
+  background: color-mix(in srgb, var(--active-signal) 12%, #000);
+  border-color: color-mix(in srgb, var(--active-signal) 72%, #282828);
+  color: var(--active-signal);
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--active-signal) 50%, transparent);
+}
+.walk-studio__sheet-heading > span { color: var(--box-signal, var(--ws-accent)); }
+.walk-studio :is(button,input,select,summary):focus-visible { outline: 2px solid var(--box-signal, var(--ws-accent)); outline-offset: -2px; }
+
+.walk-studio__tabs button:disabled { opacity: .42; cursor: not-allowed; }
+.walk-studio button:focus-visible { outline: 2px solid var(--ws-accent); outline-offset: -3px; }
+.walk-studio__sheet { overflow: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 8px 12px 14px; border-top: 1px solid var(--ws-border); }
+.walk-studio__sheet-heading { display: flex; align-items: center; justify-content: space-between; font-weight: 650; font-size: 15px; }
+.walk-studio__transport { grid-area: 2 / 1; z-index: 21; background: var(--ws-surface); border-top: 1px solid var(--ws-border); padding: 6px 8px; min-width: 0; pointer-events: auto; }
+.walk-studio--overlay { position: absolute; inset: 0; background: transparent; pointer-events: none; }
+.walk-studio--overlay .walk-studio__stage { overflow: visible; }
+@media (max-width: 720px) {
+  .walk-studio, .walk-studio:not(.walk-studio--inspecting) { grid-template: minmax(0,1fr) auto auto / minmax(0,1fr); }
+  .walk-studio__camera { right: 8px; top: 8px; }
+  .walk-studio__tools, .walk-studio:not(.walk-studio--inspecting) .walk-studio__tools {
+    grid-area: 3 / 1; display: contents; place-self: auto; margin: 0; max-width: none;
+  }
+  .walk-studio__tabs {
+    grid-area: 3 / 1; z-index: 22; pointer-events: auto;
+    background: var(--ws-surface); border-top: 1px solid var(--ws-border);
+    padding-bottom: max(5px, env(safe-area-inset-bottom));
+  }
+  .walk-studio__sheet {
+    grid-area: 1 / 1; align-self: end; z-index: 22;
+    background: var(--ws-surface); border: 1px solid var(--ws-border); border-radius: 10px 10px 0 0;
+    max-height: min(38dvh, 280px); pointer-events: auto;
+  }
+}
+@media (max-width: 720px) {
+  .walk-studio--inspecting:not(.walk-studio--overlay) {
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
+  }
+  .walk-studio--inspecting:not(.walk-studio--overlay) .walk-studio__sheet { grid-area: 2 / 1; }
+  .walk-studio--inspecting:not(.walk-studio--overlay) .walk-studio__transport { grid-area: 3 / 1; }
+  .walk-studio--inspecting:not(.walk-studio--overlay) .walk-studio__tabs { grid-area: 4 / 1; }
+}

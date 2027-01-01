@@ -1,0 +1,3 @@
+# Walkaround Studio
+This source overlay belongs to the same [inthe]BOX Swivel Grid engine. Apply these paths to the existing editable engine (Measured Square Frame/v29 baseline). No new dependencies. Existing Project Library keys, exports, and geometry are preserved. Rebuild with npm run lint, npm test, and vite.frame.config.ts.
+Numbered stops are relative to the physical artwork. Preview playback honors speed, travel time and holds. Draw from Here retains editable PNG/GIF poses and projects through the mask at the calibrated closed parallel gap. Front painting retains the alpha slit geometry. The optional project state stays inside normal project JSON. Preview opacity does not change the fabrication output.

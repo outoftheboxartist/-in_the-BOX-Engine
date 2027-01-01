@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Library · In the Box Engine</title><meta name="theme-color" content="#0b0d10">
+<script>const p=new URLSearchParams(location.search);if(p.get('demo')==='witness')location.replace('/witness-preview.html');else if(p.has('work')||p.has('demo')||p.has('studio')||p.has('study')||p.has('local')||p.has('cloud')||p.has('template'))location.replace('/editor.html'+location.search);</script>
+<link rel="stylesheet" href="/project-library.css?v=43"></head>
+<body><header><a class="brand" href="/">[inthe]<b>BOX</b> <span>ENGINE</span></a><a class="button" href="/editor.html?work=1">Open workbench</a></header>
+<main><div class="title"><h1>Project Library</h1><a class="primary button" href="/editor.html?work=1&new=1">New design</a></div>
+<div class="controls"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find a project" aria-label="Find a project"></label><a id="auth" class="button" href="/signin-with-chatgpt?return_to=%2F">Sign in</a></div>
+<p class="status" id="status" role="status">Loading project list…</p>
+<details id="folders">
+<summary>Image folders</summary>
+<div class="folder-row"><select aria-label="Image folder" id="folderSelect" disabled></select><button id="newFolder">New folder</button><button class="primary" id="upload" disabled>Add images</button></div>
+<form class="folder-row" id="create" hidden><input maxlength="70" id="folderName" aria-label="Folder name" placeholder="Folder name" required><button class="primary">Create</button></form>
+<input type="file" id="images" hidden multiple accept="image/png,image/jpeg,image/webp,image/gif">
+<p id="imageStatus" role="status"></p><div class="grid" id="imageGrid"></div>
+<dialog id="preview"><img alt=""><div class="folder-row"><a class="button" id="download">Download original</a><button id="closePreview">Close</button></div></dialog>
+</details>
+<script type="module" src="/image-folders.mjs"></script>
+<section id="saved" hidden><h2>Your projects <small id="savedCount"></small></h2><div id="savedGrid" class="grid"></div></section>
+<section><h2>Engine projects <small id="builtCount"></small></h2><div id="builtGrid" class="grid" aria-busy="true"></div></section></main>
+<div id="project-load" class="load" hidden><div><img class="loading-mark" src="/loading-mark.webp" width="224" height="224" alt=""><h2>Opening artwork</h2><p id="project-load-name"></p><p class="muted">Loading only this project.</p><button id="cancelLoad" class="button">Back to library</button></div></div>
+<script type="module" src="/project-library.mjs?v=42"></script></body></html>

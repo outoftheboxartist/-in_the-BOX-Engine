@@ -1,0 +1,47 @@
+.itb-hf-dialog{color-scheme:dark;box-sizing:border-box;width:min(1150px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;margin:auto;background:#0c0c10;color:#e9e6ee;border:1px solid #414047;font:14px/1.45 ui-monospace,monospace;overflow:auto;overscroll-behavior:contain}
+.itb-hf-dialog::backdrop{background:#000b}.itb-hf-dialog h2,.itb-hf-dialog h3,.itb-hf-dialog p{margin:0}.itb-hf-dialog h2{font-size:20px;color:#00f0ff}.itb-hf-dialog h3{font-size:14px;color:#ffc26b}.itb-hf-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:#101013;border-bottom:1px solid #3b363f}
+.itb-hf-body{display:grid;grid-template-columns:minmax(225px,275px) minmax(0,1fr);gap:13px;padding:13px}.itb-hf-panel{display:grid;gap:9px;align-content:start;min-width:0}.itb-hf-section,.itb-hf-preview{display:grid;gap:8px;padding:11px;border:1px solid #393641;background:#111015;min-width:0}
+.itb-hf-dialog button,.itb-hf-dialog select,.itb-hf-dialog input:not([type=range],[type=file],[type=checkbox]){min-height:36px;border:1px solid #46424f;padding:5px 8px;border-radius:3px;background:#1a1720;color:#f9eff8;max-width:100%}.itb-hf-dialog button{cursor:pointer}.itb-hf-dialog button[aria-pressed=true]{color:#04090b;background:#00f0ff;border-color:#00f0ff}.itb-hf-dialog button:disabled{opacity:.45;cursor:not-allowed}
+.itb-hf-dialog button.itb-hf-primary{background:#00f0ff;color:#000;font-weight:850;min-height:43px}.itb-hf-dialog button:focus-visible,.itb-hf-dialog select:focus-visible,.itb-hf-dialog input:focus-visible,.itb-hf-dialog canvas:focus-visible{outline:2px solid #ff79b5;outline-offset:2px}
+.itb-hf-dialog label{display:grid;gap:3px}.itb-hf-dialog label.itb-hf-check{display:flex;gap:8px;align-items:center;min-height:32px}.itb-hf-field{display:grid;grid-template-columns:minmax(0,1fr) 76px;align-items:center;gap:8px}.itb-hf-dialog input[type=range]{width:100%;accent-color:#ff64ac}
+.itb-hf-toolbar{display:flex;gap:5px;flex-wrap:wrap}.itb-hf-dialog small,.itb-hf-note{font-size:12px;color:#c9c3d0}.itb-hf-dialog canvas{display:block;max-width:100%;max-height:56dvh;width:auto;height:auto;margin:auto;background:#fff}.itb-hf-empty{min-height:190px;display:grid;place-items:center;padding:14px;border:1px dashed #504555;text-align:center;color:#bdb4c6}
+.itb-hf-dialog [hidden]{display:none!important}.itb-hf-results{display:grid;grid-template-columns:1fr 1fr;gap:8px}.itb-hf-results table{border-collapse:collapse;width:100%;font-size:12px}.itb-hf-results th,.itb-hf-results td{padding:4px 5px;text-align:left;border-bottom:1px solid #35323c}.itb-hf-dialog .itb-hf-polarity{color:#ff9cca}
+@media(max-width:640px){.itb-hf-body,.itb-hf-results{grid-template-columns:minmax(0,1fr)}.itb-hf-preview{grid-row:2}.itb-hf-dialog{width:calc(100% - 12px);max-height:calc(100dvh - 12px)}.itb-hf-body{padding:8px}}
+
+.itb-hf-dialog input.itb-hf-picker{display:block;width:100%;min-width:0;max-width:100%;min-height:48px;cursor:pointer;color:#c9c3d0;font-size:12px;touch-action:manipulation}
+.itb-hf-picker::file-selector-button{background:#00f0ff;color:#000;font:bold 14px ui-monospace,monospace;border:0;border-radius:3px;min-height:48px;padding:0 12px;margin-right:8px;cursor:pointer}
+.itb-hf-preview button:last-child[aria-pressed=true]{background:#ff65af;border-color:#ff65af;color:#060608}
+.itb-hf-paste{padding:14px 8px;text-align:center;border:1px dashed #817588;border-radius:4px;user-select:text;-webkit-user-select:text;cursor:text;min-height:48px}
+.itb-hf-paste:empty:before{content:"Long-press to paste an image";pointer-events:none}
+.itb-hf-paste:focus{outline:2px solid #00f0ff}
+.itb-hf-layer{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+.itb-hf-layer img{object-fit:contain;height:36px}
+.itb-hf-dialog input[readonly]{width:100%;user-select:text}
+/* One mode switch, same type and accent system as the Create workbench. */
+.itb-studio-modes{margin-left:auto}
+.itb-hf-dialog[data-mode="photo"] .itb-hf-settings>label,.itb-hf-dialog[data-mode="photo"] .itb-hf-settings>small,.itb-hf-dialog[data-mode="photo"] .itb-hf-settings>p{display:none}
+.itb-photo-mask canvas{cursor:crosshair;max-height:49dvh;background-color:#383238;background-image:conic-gradient(#252329 25%,#4b444b 0 50%,#252329 0 75%,#4b444b 0);background-size:14px 14px}
+.itb-photo-mask .itb-photo-heading{display:grid;gap:4px}
+.itb-photo-mask .itb-photo-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;padding:10px 0 2px}
+.itb-photo-mask .itb-photo-readout{font-size:12px;color:#00f0ff;font-variant-numeric:tabular-nums}
+.itb-photo-mask .itb-photo-finish{border-top:1px solid #393641;padding-top:10px;display:grid;gap:8px}
+.itb-hf-dialog button.itb-photo-commit{background:#ff65af;border-color:#ff65af}
+.itb-hf-dialog button.itb-photo-apply{width:100%;background:#00f0ff}
+@media(max-width:640px){.itb-hf-dialog header{flex-wrap:wrap;padding:9px;gap:8px}.itb-hf-dialog header h2{font-size:15px}.itb-studio-modes{margin-left:0;order:3;width:100%}.itb-studio-modes button{flex:1}.itb-photo-mask .itb-photo-controls{grid-template-columns:1fr}.itb-photo-mask canvas{max-height:44dvh}}
+
+.itb-hf-dialog details[open]>summary{margin-bottom:8px}.itb-hf-dialog details label{margin:6px 0}
+
+/* When a source is already loaded, show the artwork and line controls first.
+   The image picker is still available, but it no longer fills the screen. */
+.itb-hf-dialog[data-mode="halftone"] .itb-hf-preview>.itb-hf-primary{background:#ff65ac;border-color:#ff65ac;color:#08090c}
+@media(max-width:640px){
+ .itb-hf-dialog[data-mode="halftone"]{width:100%;height:100dvh;max-height:100dvh;max-width:100%;border:0;inset:0;margin:0}
+ .itb-hf-dialog[data-mode="halftone"] header{position:sticky;top:0;z-index:5;background:#101013}
+ .itb-hf-dialog[data-mode="halftone"] .itb-hf-body>.itb-hf-panel{display:contents}
+ .itb-hf-dialog[data-mode="halftone"] .itb-hf-preview{grid-row:auto;order:-3;gap:7px}
+ .itb-hf-dialog[data-mode="halftone"] .itb-hf-preview canvas{max-height:34dvh}
+ .itb-hf-dialog[data-mode="halftone"] .itb-hf-settings{order:-2}
+ .itb-hf-dialog[data-mode="halftone"] .itb-hf-results{order:-1}
+ .itb-hf-dialog[data-mode="halftone"] .itb-hf-upload{order:0}
+ .itb-hf-dialog[data-mode="halftone"] .itb-hf-exports{order:1}
+}

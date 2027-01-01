@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Scanimation Reef | [inthe]BOX</title><link rel="stylesheet" href="butterfly.css"><script src="butterfly.mjs" type="module"></script></head>
+<body><main>
+<header><div class="kicker">[inthe]BOX <span> / </span> OPTICS STUDY 02</div><h1 id="title">Scanimation <em>Reef</em></h1><p id="desc">Glide past the reef, then get closer. Tiny schools flicker between bigger jellyfish and octopuses.</p></header>
+<nav class="scene-tabs" aria-label="Artwork"><button data-select="reef" aria-pressed="true">Reef</button><button data-select="butterfly" aria-pressed="false">Butterfly</button></nav>
+<div class="stage">
+<canvas id="scene" tabindex="0" aria-label="Interactive perspective view of a four-section scanimation butterfly. Use arrow keys to orbit, plus or minus to zoom. In Plate mode arrows move the upper grid." aria-describedby="instructions">Interactive rendering needs Canvas support.</canvas>
+<div class="hud"><span id="state">Orbit view</span><button type="button" id="walk" aria-pressed="false">Walk past</button></div>
+<ol id="directions" class="directions" aria-label="Motion direction per zone"><li><b>01 ↔</b> Upper left</li><li><b>02 ↗</b> Upper right</li><li><b>03 ↖</b> Lower left</li><li><b>04 ↕</b> Lower right</li></ol>
+</div>
+<nav class="tools" aria-label="Interaction mode"><button data-mode="auto" aria-pressed="true">Auto touch</button><button data-mode="orbit" aria-pressed="false">Orbit</button><button data-mode="plate" aria-pressed="false">Move plate</button><button id="print" aria-pressed="false">Show lower print</button></nav>
+<p id="instructions"><strong>On the plate:</strong> start with two fingers inside its outline to drag, twist or pinch its height. <strong>Elsewhere:</strong> drag to orbit and pinch to zoom. Release to hold the panel in place. Tap <strong>Orbit</strong> to look around without moving it.</p>
+<details><summary>Fine-tune the plate and camera</summary><div class="sliders">
+<label>Plate left / right <output id="xOut"></output><input id="x" type="range" min="-36" max="36" step="1"></label>
+<label>Plate forward / back <output id="yOut"></output><input id="y" type="range" min="-30" max="30" step="1"></label>
+<label>Plate gap <output id="gapOut"></output><input id="gap" type="range" min="17" max="90" step="1"></label>
+<label>Plate twist <output id="twistOut"></output><input id="twist" type="range" min="-65" max="65" step="1"></label>
+<label>Plate tilt <output id="tiltOut"></output><input id="tilt" type="range" min="-26" max="26" step="1"></label>
+<label>Camera zoom <output id="zoomOut"></output><input id="zoom" type="range" min="0.64" max="1.65" step=".01"></label>
+</div><div class="resets"><button id="resetView">Reset view</button><button id="resetPlate">Reset plate</button></div></details>
+<p class="note">The Reef uses different slit directions and spacings in local patches. Animals overlap in the artwork; each printed spot still belongs to one motion patch. The preview dims the mask so you can see more of the print. <a href="./study/">Open the earlier grid study</a></p>
+</main></body></html>

@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Swivel Grid | [inthe]BOX</title>
+<link rel="stylesheet" href="style.css">
+<main><header><small>[inthe]BOX ENGINE / OPTICS STUDY 01</small><h1>Swivel Grid</h1><p>A fixed lower grid. A floating upper grid. Move the top and your viewpoint independently.</p></header>
+<section class="panels"><figure><figcaption>01 <strong>Rig</strong><span>Anchors stay fixed</span></figcaption><svg id="rig" viewBox="0 0 390 250" role="img" aria-label="Flat base and striped top plate joined by four articulated supports"></svg></figure><figure><figcaption>02 <strong>Through the grid</strong><span>Projected onto the base</span></figcaption><canvas id="view" width="480" height="360" role="img" aria-label="Simulated view of a four-frame interlaced print through the mask"></canvas></figure></section>
+<section class="controls" aria-label="Adjust the rig"><div class="sliders">
+<label>Grid tilt <output id="tiltv"></output><input id="tilt" type="range" min="-24" max="24" value="0"></label>
+<label>Grid rotation <output id="yawv"></output><input id="yaw" type="range" min="-45" max="45" value="0"></label>
+<label>Center gap <output id="gapv"></output><input id="gap" type="range" min="18" max="68" value="35"></label>
+<label>Top left / right <output id="shiftXv"></output><input id="shiftX" type="range" min="-24" max="24" value="0"></label>
+<label>Top forward / back <output id="shiftYv"></output><input id="shiftY" type="range" min="-24" max="24" value="0"></label>
+<label>Head left / right <output id="eyev"></output><input id="eye" type="range" min="-310" max="310" value="0"></label>
+<label>Head forward / back <output id="eyeYv"></output><input id="eyeY" type="range" min="-310" max="310" value="0"></label>
+</div><div class="buttons"><button id="sweep" type="button" aria-pressed="false">Sweep viewer</button><button id="reset" type="button">Reset to flat</button></div></section>
+<section class="readout" aria-label="Optical readout"><div><small>FRAMES ON THE PRINT</small><b>4</b></div><div><small>PROJECTED SLIT AT CENTER</small><b id="foot"></b><span>Base stripe: 2.00 mm</span></div><div><small>GAP ACROSS THE GRID</small><b id="limits"></b></div></section>
+<details><summary>What this first pass models</summary><p>The top plate is rigid; the base never moves. The view projects rays from one eye, 450 mm above the base. Openings can shift, stretch, or reveal parts of adjacent frames. The print still contains four frames. Drag the rig to shift the top, or drag the optical view to move your head. The supports show ball joints, but do not simulate a fixed-length linkage. This first test uses a single slit direction.</p></details></main>
+<script type="module" src="app.mjs"></script></html>

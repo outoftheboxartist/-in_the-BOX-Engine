@@ -1,0 +1,6 @@
+# OTB / Threshold
+One editable piece in the existing Swivel Grid Project Library. The 241.3 × 190.5 mm box, 31.75 mm gap, hinge and 154-square topology stay intact. Front lower right uses the original OTB signature recolored red, green and yellow; a larger, separate interlaced OTB lives on the rear. The graphite number at Home is intentionally faint. Position, not a wall-clock overlay, controls the five macro chapter poses. The chapter route holds at 3 (moth) and 5 (nautilus), stored as original editable Draw from Here layers. Their rear ink is precomputed through the actual slits, shielding Home rays. Expect segmented detail through the physical-style mask and a little angle-dependent leakage.
+
+The identical vertical slit pair squares 8·3 and 10·3 share 4.2 mm pitch and a 0.53 mm opening at 110 mm viewing distance from the rear (78.25 mm ahead of the mask). Their sequence squashes, stretches, and disappears twice across the gap. The seven close-up views remain editable.
+
+Chrome QA: reviewed Home with and without studio light, moth, rear mark, shell, and the visible / dark / visible bounce poses. Opened the moth's original pose in Draw from Here and exported the full editable state. Lint, 54 tests and production build passed. No fabricated print or Android physical optics claimed. The rejected ten-slot, lower-contrast pass is in attempts.

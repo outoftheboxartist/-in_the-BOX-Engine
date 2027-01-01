@@ -1,0 +1,4 @@
+# The Living Circle
+Original procedural SVG and PNG artwork. Three large organic structures contain independent nucleus and seed zones; six ambient vesicles animate separately. All 18 optical regions are closed and geometrically disjoint, including compound even-odd shells with nested holes. 71 unique source poses, frame counts 2–6, varying pitches and directions. Physical dimensions 7.5 × 9.5 inches, 1⅞-inch layer separation, 600 mm calibration distance. At Home, source pose 0 uses the original image; the lighting and slit openings remain physically visible. The phase is driven by view movement, not elapsed time.
+
+Build with Python Pillow, NumPy and svgpathtools: `python authoring/experiments/living-circle/build.py`. The renderer and print tools are unchanged. Check `motion-report.json` for configuration, and run `node --test authoring/living-circle98.test.mjs authoring/staged98.test.mjs`. Cut and printed results have not been physically tested.

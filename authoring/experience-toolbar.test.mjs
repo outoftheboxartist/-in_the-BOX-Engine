@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import test from 'node:test';
+const s=readFileSync(new URL('../web/workbench-live/index-trace-registered-v1.js',import.meta.url),'utf8');
+const block=s.slice(s.indexOf('function $y('),s.indexOf('function eU('));
+const jsx=(type,props,key)=>({type,props,key});
+const WalkDock78=()=>null, go=()=>{};
+const host={id:'scope-to-this-workbench'};
+let hook=0;
+const component=vm.runInNewContext(block+';$y', {J:{useState:x=>[hook++===0?host:x,()=>{}],useId:()=>'sheet'},A:{jsx,jsxs:jsx},WalkDock78,cR:[]});
+test('restored toolbar stays in its own row above the timeline and canvas',()=>{
+ const timeline=jsx('div',{className:'vpt-unified'});
+ hook=0;
+ const ui=component({quick:{},top:timeline,camera:'Camera',onOpenNavigation:go,children:'art'});
+ const [toolbar,actualTimeline,workbench]=ui.props.children;
+ assert.equal(toolbar.type,'nav');
+ assert.match(toolbar.props['aria-label'],/3D camera/);
+ assert.deepEqual(Array.from(toolbar.props.children,x=>x.props.children),['3D Walkaround','Viewer Paths']);
+ assert.equal(toolbar.props.children[1].props.onClick,go);
+ assert.equal(actualTimeline,timeline);
+ assert.equal(workbench.props.children[0].props.children[2].type,WalkDock78);
+ assert.equal(workbench.props.children[0].props.children[2].props.target,host);
+ assert.equal(workbench.props.children[0].props.children[2].props.camera,'Camera');
+});
+test('the toolbar and viewport stay mounted when the timeline is not shown',()=>{
+ hook=0;
+ const ui=component({quick:{},top:null,children:'art'});
+ assert.equal(ui.props.children[0].key,'camera-toolbar');
+ assert.equal(ui.props.children[1],null);
+ assert.equal(ui.props.children[2].props.children[0].props.children[0],'art');
+ assert.ok(!s.includes("document.querySelector('.itb-preview-modes')"));
+});
